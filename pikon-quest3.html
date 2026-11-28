@@ -156,7 +156,7 @@ const STAGE_LEN=120,TF=180/STAGE_LEN;
 const KEY='pq3-vs';
 const DEF=()=>({comboBook:{},lv:1,exp:0,gold:0,up:{atk:0,hp:0,spd:0,slot:0},allies:{},party:[],book:{},runs:0,best:0,clears:0,waza:{},bring:[],inv:[],eq:{w:null,s:null,c:null},tego:{},job:'kenshi',jobs:{kenshi:{lv:1,exp:0},mahou:{lv:1,exp:0},mamono:{lv:1,exp:0},suppin:{lv:1,exp:0}},abil:[],ext:{},pw:[null,null,null],clear:[0,0,0,0,0,0],sel:{st:0,rd:1},cards:{},album:{},rkBook:{},opt:{sound:true,zoom:true}});
 const SV=Object.assign(DEF(),(()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return {}}})());
-const SAVE_V=3,GAME_VER='0.9.15';
+const SAVE_V=3,GAME_VER='0.9.16';
 function migrateSave(){const v=SV.v||0;
  if(v<3){SV.comboBook=SV.comboBook||{};SV.want=SV.want||{};SV.eqSets=SV.eqSets||{};SV.altar=SV.altar||{};SV.stats=SV.stats||{};SV.seen=SV.seen||{};SV.lgBook=SV.lgBook||{};SV.setBook=SV.setBook||{};SV.goals=SV.goals||{};SV.hist=SV.hist||[];SV.lose=SV.lose||{};
   (SV.inv||[]).forEach(it=>{it.afx=it.afx||[];it.cards=it.cards||[]});if(!Array.isArray(SV.pw))SV.pw=[null,null,null]}
@@ -810,7 +810,7 @@ function initAudio(){try{if(!AC){AC=new (window.AudioContext||window.webkitAudio
 function tone(type,f,d,v,f2,delay){if(!AC)return;const t=AC.currentTime+(delay||0),o=AC.createOscillator(),gn=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);gn.gain.setValueAtTime(v,t);gn.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(gn).connect(master);o.start(t);o.stop(t+d+.02)}
 let lastGem=0;
 /* ---------- BGM（ピコーン・クエスト2と 同じ: 前に 流した 曲は その つづきから、聞いたことの ある 曲は ランダムな 位置から、はじめての 曲は 頭から） ---------- */
-const BGM_META={grass:{ls:53.5917,le:159.0149},cave:{ls:11.5635,le:80.1516},forest:{ls:64.6676,le:180.8384},desert:{ls:10.8437,le:116.9021},snow:{ls:74.0252,le:180.8355},hell:{ls:19.8066,le:132.3015},camp:{ls:44.5359,le:178.9017}};
+const BGM_META={grass:{ls:53.5917,le:159.0149},cave:{ls:11.5635,le:80.1516},forest:{ls:19.8066,le:132.3015},desert:{ls:10.8437,le:116.9021},snow:{ls:74.0252,le:180.8355},hell:{ls:102.48,le:190.0},camp:{ls:44.5359,le:178.9017}};
 const BGM_NAME={camp:'拠点',grass:'草原',forest:'森',cave:'洞窟',desert:'砂漠',snow:'雪山',hell:'魔界'};
 const STAGE_BGM=['grass','forest','cave','desert','snow','hell'];
 const seVol=()=>SV.opt.sound?[.15,.35,.6][SV.opt.seVol??1]:0;
