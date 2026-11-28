@@ -1,5 +1,5 @@
 /* ---------- BGM（ピコーン・クエスト2と 同じ: 前に 流した 曲は その つづきから、聞いたことの ある 曲は ランダムな 位置から、はじめての 曲は 頭から） ---------- */
-const BGM_META={grass:{ls:53.5917,le:159.0149},cave:{ls:11.5635,le:80.1516},forest:{ls:19.8066,le:132.3015},desert:{ls:10.8437,le:116.9021},snow:{ls:74.0252,le:180.8355},hell:{ls:102.48,le:190.0},camp:{ls:44.5359,le:178.9017}};
+const BGM_META={grass:{ls:53.5917,le:159.0149},cave:{ls:83.0052,le:216.175},forest:{ls:19.8066,le:132.3015},desert:{ls:10.8437,le:116.9021},snow:{ls:74.0252,le:180.8355},hell:{ls:102.48,le:190.0},camp:{ls:44.5359,le:178.9017}};
 const BGM_NAME={camp:'拠点',grass:'草原',forest:'森',cave:'洞窟',desert:'砂漠',snow:'雪山',hell:'魔界'};
 const STAGE_BGM=['grass','forest','cave','desert','snow','hell'];
 const seVol=()=>SV.opt.sound?[.15,.35,.6][SV.opt.seVol??1]:0;
