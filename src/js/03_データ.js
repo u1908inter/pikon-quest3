@@ -110,6 +110,9 @@ const PERKS=[
  ['pw10','ab',60,'力の枠が 10こに'],['inv999','ab',60,'装備を 999こまで 持てる',999],['cos','ab',60,'深淵の 服と 炎の 色（雑貨屋）'],
  ['shiny2','ab',70,'輝く 装備が 出やすく なる（2倍）'],['rrHalf','ab',80,'効果の 付け直しが 半額'],['aura3','ab',90,'オーラが 虹色に かがやく'],['crown','ab',100,'称号「深淵を 制した者」・勇者の 服「虹」']];
 const PK={};PERKS.forEach(x=>PK[x[0]]=x);
+/* 特典が ひらいた ときの かんたんな 説明（どこで つかうか） */
+const PERK_HOW=k=>{if(/^spd/.test(k))return '設定 →「あそび」か、冒険中の 一時停止メニューの「倍速」で えらべる';if(/^inv/.test(k))return '装備の 持てる 数が 自動で ふえる';if(/^bring/.test(k))return '技タブ →「持って行く」で えらぶ';if(/^ab\d/.test(k))return 'ジョブタブ →「アビリティ」で はめる';if(/^ally\d/.test(k))return '仲間タブで パーティに 入れる';if(/^pw\d/.test(k))return 'ジョブタブ →「力」で はめる';if(/^aura/.test(k))return '冒険中の ゆうしゃに 自動で 出る（町 →「雑貨屋」で 消すことも できる）';
+ return {trial2:'出撃タブ →「試練」の ごほうびが 自動で 2倍に なる',ref11:'町 →「精錬所」や 装備の 画面で +11まで 鍛えられる',myth:'ふだんの ドロップに まれに まじる（紫色の 装備）',abyss:'出撃タブ →「深淵」で もぐれる。町に「祭壇」が できる',en2:'出撃タブの ステージ画面、出撃ボタンの 上で「敵の 数」を 切りかえる（ステージだけ）',arti:'深淵の ボスから 自動で 出やすく なる',throne:'出撃タブ →「玉座」から いどめる',cos:'町 →「雑貨屋」で 買える',shiny2:'自動で 出やすく なる',rrHalf:'装備の 画面の「効果を 付け直す」が 自動で 半額に なる',crown:'町 →「雑貨屋」で 服「虹」を えらべる。称号は 記録 →「実績」から'}[k]||''};
 const pOn=k=>{const x=PK[k];if(!x)return false;return x[1]==='rd'?(SV.clear[5]||0)>=x[2]:(SV.endBest||0)>=x[2]*60};
 const pCnt=ks=>ks.filter(pOn).length;
 const perkKeysOn=()=>PERKS.filter(x=>pOn(x[0])).map(x=>x[0]);

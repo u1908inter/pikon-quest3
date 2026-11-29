@@ -40,7 +40,7 @@ function endRun(win){if(R.over)return;const pk0=perkKeysOn();R.over=true;R.pause
  {let an=0,ag=0;R.loot.forEach(it=>{if(SV.autoSell&&isWeakAuto(it)){an++;ag+=sellPrice(it);return}SV.inv.push(it);lines.push('<span style="color:'+RAR[it.r].c+'">'+RAR[it.r].n+'：'+it.name+'</span>を持ち帰った')});if(an){SV.gold+=ag;lines.push('弱い装備を '+an+'こ 自動で 売った（+'+ag+'G）')}}
  let sold=0;while(SV.inv.length>invCap()){const i=SV.inv.findIndex(x=>!x.lock&&!Object.values(SV.eq).includes(x.id));if(i<0)break;sold+=Math.round(5*(SV.inv[i].r+1)*R.F.sellMul);SV.inv.splice(i,1)}if(sold){SV.gold+=sold;lines.push('持ちきれない装備を売った（+'+sold+'G）')}
  if(R.stops)lines.push('ボスの大技を'+R.stops+'回止めた');
- {const pk1=perkKeysOn().filter(k=>!pk0.includes(k));pk1.forEach(k=>lines.push('<span style="color:#d49a00">🎁 特典「'+PK[k][3]+'」が ひらいた！</span>'));if(win&&R.mode==='stage'&&R.st===5&&R.rd>=10&&!SV.endingSeen)SV.endingPend=1}
+ {const pk1=perkKeysOn().filter(k=>!pk0.includes(k));pk1.forEach(k=>lines.push('<span style="color:#d49a00">🎁 特典「'+PK[k][3]+'」が ひらいた！</span>'+(PERK_HOW(k)?'<br><small style="color:#6a7a78">　→ '+PERK_HOW(k)+'</small>':'')));if(win&&R.mode==='stage'&&R.st===5&&R.rd>=10&&!SV.endingSeen)SV.endingPend=1}
  if(SV.lv>before)lines.unshift('勇者ランクが '+SV.lv+'に 上がった！（HPと攻撃力アップ'+(SV.lv>100?'・限界突破 ×'+heroLB().toFixed(2):'')+'）');
  if(R.mode==='stage'){SV.lose=SV.lose||{};const lk=R.st+'-'+R.rd;if(win)delete SV.lose[lk];else{SV.lose[lk]=(SV.lose[lk]||0)+1;if(SV.lose[lk]>=3)stuckHints().forEach(t=>lines.push('<span style="color:#1f6fd0">💡 '+t+'</span>'))}}
  {SV.hist=SV.hist||[];SV.hist.unshift({d:Date.now(),m:R.mode,st:R.st,rd:R.rd,w:win?1:0,t:Math.floor(R.t),t0:Math.floor(R.t0||0),k:R.kills,l:R.lv,rk:SV.lv});if(SV.hist.length>100)SV.hist.length=100;

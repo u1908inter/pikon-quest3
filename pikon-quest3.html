@@ -156,7 +156,7 @@ const STAGE_LEN=120,TF=180/STAGE_LEN;
 const KEY='pq3-vs';
 const DEF=()=>({comboBook:{},lv:1,exp:0,gold:0,up:{atk:0,hp:0,spd:0,slot:0},allies:{},party:[],book:{},runs:0,best:0,clears:0,waza:{},bring:[],inv:[],eq:{w:null,s:null,c:null},tego:{},job:'kenshi',jobs:{kenshi:{lv:1,exp:0},mahou:{lv:1,exp:0},mamono:{lv:1,exp:0},suppin:{lv:1,exp:0}},abil:[],ext:{},pw:[null,null,null],clear:[0,0,0,0,0,0],sel:{st:0,rd:1},cards:{},album:{},rkBook:{},opt:{sound:true,zoom:true}});
 const SV=Object.assign(DEF(),(()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return {}}})());
-const SAVE_V=3,GAME_VER='0.9.23';
+const SAVE_V=3,GAME_VER='0.9.24';
 function migrateSave(){const v=SV.v||0;
  if(v<3){SV.comboBook=SV.comboBook||{};SV.want=SV.want||{};SV.eqSets=SV.eqSets||{};SV.altar=SV.altar||{};SV.stats=SV.stats||{};SV.seen=SV.seen||{};SV.lgBook=SV.lgBook||{};SV.setBook=SV.setBook||{};SV.goals=SV.goals||{};SV.hist=SV.hist||[];SV.lose=SV.lose||{};
   (SV.inv||[]).forEach(it=>{it.afx=it.afx||[];it.cards=it.cards||[]});if(!Array.isArray(SV.pw))SV.pw=[null,null,null]}
@@ -321,6 +321,9 @@ const PERKS=[
  ['pw10','ab',60,'力の枠が 10こに'],['inv999','ab',60,'装備を 999こまで 持てる',999],['cos','ab',60,'深淵の 服と 炎の 色（雑貨屋）'],
  ['shiny2','ab',70,'輝く 装備が 出やすく なる（2倍）'],['rrHalf','ab',80,'効果の 付け直しが 半額'],['aura3','ab',90,'オーラが 虹色に かがやく'],['crown','ab',100,'称号「深淵を 制した者」・勇者の 服「虹」']];
 const PK={};PERKS.forEach(x=>PK[x[0]]=x);
+/* 特典が ひらいた ときの かんたんな 説明（どこで つかうか） */
+const PERK_HOW=k=>{if(/^spd/.test(k))return '設定 →「あそび」か、冒険中の 一時停止メニューの「倍速」で えらべる';if(/^inv/.test(k))return '装備の 持てる 数が 自動で ふえる';if(/^bring/.test(k))return '技タブ →「持って行く」で えらぶ';if(/^ab\d/.test(k))return 'ジョブタブ →「アビリティ」で はめる';if(/^ally\d/.test(k))return '仲間タブで パーティに 入れる';if(/^pw\d/.test(k))return 'ジョブタブ →「力」で はめる';if(/^aura/.test(k))return '冒険中の ゆうしゃに 自動で 出る（町 →「雑貨屋」で 消すことも できる）';
+ return {trial2:'出撃タブ →「試練」の ごほうびが 自動で 2倍に なる',ref11:'町 →「精錬所」や 装備の 画面で +11まで 鍛えられる',myth:'ふだんの ドロップに まれに まじる（紫色の 装備）',abyss:'出撃タブ →「深淵」で もぐれる。町に「祭壇」が できる',en2:'出撃タブの ステージ画面、出撃ボタンの 上で「敵の 数」を 切りかえる（ステージだけ）',arti:'深淵の ボスから 自動で 出やすく なる',throne:'出撃タブ →「玉座」から いどめる',cos:'町 →「雑貨屋」で 買える',shiny2:'自動で 出やすく なる',rrHalf:'装備の 画面の「効果を 付け直す」が 自動で 半額に なる',crown:'町 →「雑貨屋」で 服「虹」を えらべる。称号は 記録 →「実績」から'}[k]||''};
 const pOn=k=>{const x=PK[k];if(!x)return false;return x[1]==='rd'?(SV.clear[5]||0)>=x[2]:(SV.endBest||0)>=x[2]*60};
 const pCnt=ks=>ks.filter(pOn).length;
 const perkKeysOn=()=>PERKS.filter(x=>pOn(x[0])).map(x=>x[0]);
@@ -1287,7 +1290,7 @@ function endRun(win){if(R.over)return;const pk0=perkKeysOn();R.over=true;R.pause
  {let an=0,ag=0;R.loot.forEach(it=>{if(SV.autoSell&&isWeakAuto(it)){an++;ag+=sellPrice(it);return}SV.inv.push(it);lines.push('<span style="color:'+RAR[it.r].c+'">'+RAR[it.r].n+'：'+it.name+'</span>を持ち帰った')});if(an){SV.gold+=ag;lines.push('弱い装備を '+an+'こ 自動で 売った（+'+ag+'G）')}}
  let sold=0;while(SV.inv.length>invCap()){const i=SV.inv.findIndex(x=>!x.lock&&!Object.values(SV.eq).includes(x.id));if(i<0)break;sold+=Math.round(5*(SV.inv[i].r+1)*R.F.sellMul);SV.inv.splice(i,1)}if(sold){SV.gold+=sold;lines.push('持ちきれない装備を売った（+'+sold+'G）')}
  if(R.stops)lines.push('ボスの大技を'+R.stops+'回止めた');
- {const pk1=perkKeysOn().filter(k=>!pk0.includes(k));pk1.forEach(k=>lines.push('<span style="color:#d49a00">🎁 特典「'+PK[k][3]+'」が ひらいた！</span>'));if(win&&R.mode==='stage'&&R.st===5&&R.rd>=10&&!SV.endingSeen)SV.endingPend=1}
+ {const pk1=perkKeysOn().filter(k=>!pk0.includes(k));pk1.forEach(k=>lines.push('<span style="color:#d49a00">🎁 特典「'+PK[k][3]+'」が ひらいた！</span>'+(PERK_HOW(k)?'<br><small style="color:#6a7a78">　→ '+PERK_HOW(k)+'</small>':'')));if(win&&R.mode==='stage'&&R.st===5&&R.rd>=10&&!SV.endingSeen)SV.endingPend=1}
  if(SV.lv>before)lines.unshift('勇者ランクが '+SV.lv+'に 上がった！（HPと攻撃力アップ'+(SV.lv>100?'・限界突破 ×'+heroLB().toFixed(2):'')+'）');
  if(R.mode==='stage'){SV.lose=SV.lose||{};const lk=R.st+'-'+R.rd;if(win)delete SV.lose[lk];else{SV.lose[lk]=(SV.lose[lk]||0)+1;if(SV.lose[lk]>=3)stuckHints().forEach(t=>lines.push('<span style="color:#1f6fd0">💡 '+t+'</span>'))}}
  {SV.hist=SV.hist||[];SV.hist.unshift({d:Date.now(),m:R.mode,st:R.st,rd:R.rd,w:win?1:0,t:Math.floor(R.t),t0:Math.floor(R.t0||0),k:R.kills,l:R.lv,rk:SV.lv});if(SV.hist.length>100)SV.hist.length=100;
@@ -1621,7 +1624,7 @@ function panelTrial(){const T=todayTrial(),done=SV.trial&&SV.trial.day===T.day;r
  '<div class="li"><div class="body"><div class="t"><span>'+STAGES[T.st].n+' '+T.rd+'周目</span><span class="d">'+(done?'今日は 達成ずみ':'未達成')+'</span></div><div class="d">しばり：'+T.cond.map(trialTxt).join(' ＋ ')+'</div></div></div>'+
  '<p class="hint">ごほうび：深淵のかけら 5・その ステージの カード 1まい・'+200*T.rd+'G'+(pOn('trial2')?'（特典で 2倍）':'')+'</p><button class="btn primary big" data-act="trial">試練に 挑む</button><p class="hint">これまでの 達成 '+(((SV.stats||{}).trials)||0)+'回</p>'}
 function panelPerk(){const c=SV.clear[5]||0,eb=SV.endBest||0;
- const grp=(kind,keys)=>{const m={};PERKS.filter(x=>x[1]===kind).forEach(x=>{(m[x[2]]=m[x[2]]||[]).push(x)});return Object.keys(m).map(Number).sort((a,b)=>a-b).map(v=>{const on=kind==='rd'?c>=v:eb>=v*60,hide=kind==='ab'&&!abyssOpen();return '<div class="li'+(on?'':' locked')+'" style="cursor:default"><div class="body"><div class="t"><span>'+(on?m[v].map(x=>x[3]).join('<br>'):m[v].map(()=>'？？？').join('<br>'))+'</span><span class="d" style="white-space:nowrap">'+(on?'ひらいた':kind==='rd'?'魔界 '+v+'周目':'深淵 '+v+'分')+'</span></div></div></div>'}).join('')};
+ const grp=(kind,keys)=>{const m={};PERKS.filter(x=>x[1]===kind).forEach(x=>{(m[x[2]]=m[x[2]]||[]).push(x)});return Object.keys(m).map(Number).sort((a,b)=>a-b).map(v=>{const on=kind==='rd'?c>=v:eb>=v*60,hide=kind==='ab'&&!abyssOpen();return '<div class="li'+(on?'':' locked')+'" style="cursor:default"><div class="body"><div class="t"><span>'+(on?m[v].map(x=>x[3]+(PERK_HOW(x[0])?'<br><small style="color:#6a7a78">→ '+PERK_HOW(x[0])+'</small>':'')).join('<br>'):m[v].map(()=>'？？？').join('<br>'))+'</span><span class="d" style="white-space:nowrap">'+(on?'ひらいた':kind==='rd'?'魔界 '+v+'周目':'深淵 '+v+'分')+'</span></div></div></div>'}).join('')};
  return '<h3>周回の 特典</h3><p class="hint">魔界を 何周目まで クリアしたかで ひらく。いま '+c+'周目まで クリア。10周目を クリアすると エンディング。</p><div class="list">'+grp('rd')+'</div>'+
  '<h3>深淵の 特典</h3><p class="hint">'+(abyssOpen()?'無限の深淵で 生きのびた 最長の 時間で ひらく（5分 ごと）。いまの 最高 '+fmtT(eb)+'。':'魔界の 10周目を クリアすると、無限の深淵で 生きのびた 時間で ひらく 特典が 加わる。')+'</p><div class="list">'+grp('ab')+'</div>'}
 function panelThrone(){return '<h3>魔王の玉座</h3><p class="hint">深淵の 奥に ひそむ 真・魔王ピコールが 待つ。とても 強い。たおすと 神器が 手に入る（何度でも 挑める）。</p><div class="stats"><div><span>制覇</span>'+(SV.throneWin||0)+'回</div><div><span>敵の 強さ</span>×'+stMul(5,Math.max(10,maxRd())).toFixed(0)+'</div></div><button class="btn primary big" data-act="throne" style="background:#5a0f8a">玉座へ いどむ</button>'}
