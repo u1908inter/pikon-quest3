@@ -9,7 +9,7 @@ const abyBase=()=>Math.max(3,ABY.base*stMul(5,10));
 function abyssStarts(){const o=[];for(let m=5;m*60<=(SV.endBest||0);m+=5)o.push(m);return o}
 function startAbyss(m){startRun('endless');if(m>0){R.t=R.t0=m*60;R.dbgAuto=true;const q=Math.round(m*3.5);R.queue+=q;R.lv+=q;R.need=Math.round(4+R.lv*3+R.lv*R.lv*.12);banner('深淵 '+(m+1)+'層から','ここまでの 成長を 取りもどす')}}
 function endlessDir(dt){const t=Math.max(0,R.t),m=Math.floor(t/60),st=m%6;if(st!==R.st){R.st=st;banner('深淵 '+(m+1)+'層',STAGES[st].n+'の 魔物が あふれだす')}
- R.sm=R.sm0*Math.pow(ABY.hp,t/60);R.smD=R.sm0*Math.pow(ABY.dmg,t/60);const ST=STAGES[st];const cap=abyssCap(m);R.acc+=dt*DIF.dens*Math.max(Math.min(16,3+t/12),cap/9)*(R.F.lure?1.25:1);while(R.acc>=1&&R.en.length<cap){R.acc--;spawn(rnd()<.4?ST.foes[1]:ST.foes[0])}
+ R.sm=R.sm0*Math.pow(ABY.hp,t/60);R.smD=R.sm0*Math.pow(ABY.dmg,t/60);const ST=STAGES[st];const cm=R.cond&&R.cond.includes('many')?2:1,cap=abyssCap(m)*cm;R.acc+=dt*DIF.dens*cm*Math.max(Math.min(16,3+t/12),cap/cm/9)*(R.F.lure?1.25:1);while(R.acc>=1&&R.en.length<cap){R.acc--;spawn(rnd()<.4?ST.foes[1]:ST.foes[0])}
  if(t-m*60>25&&!R.events['e'+m]){R.events['e'+m]=1;spawn(ST.elite);if(m>=3)spawn(ST.elite)}
  if(t-m*60>50&&!R.events['b'+m]&&!R.boss){R.events['b'+m]=1;R.boss=spawn(ST.boss,R.x,R.y+dyTop()+10);R.bossAt=R.t;banner(ETYPE[ST.boss].n+'が あらわれた！','深淵の ボス');sfx.boss()}
  if(R.boss&&rnd()<dt*.5)for(let i=0;i<4;i++)spawn(ST.foes[0],R.boss.x+(rnd()-.5)*30,R.boss.y+(rnd()-.5)*30)}

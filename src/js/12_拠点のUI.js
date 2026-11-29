@@ -11,6 +11,7 @@ const heroPal=j=>{const base='hero_'+(j||SV.job),c=SV.cos&&SV.cos.col;if(!c||!HE
 const DECO_SHOP={flag:['旗',300,[-58,-6],'風に はためいている'],chest:['宝箱',500,[-52,26],'からっぽ… でも ワクワク'],scare:['かかし',400,[68,-24],'カァ〜'],flower:['花だん',300,[-30,34],'いい かおり'],lantern:['ランタン',600,[22,-20],'ぽかぽか あったかい'],sign:['看板',200,[2,-28],'ピコーン・クエスト3へ ようこそ'],statue:['ピコーン像',5000,[-66,-22],'ピコーン！']};
 const FIRE_COL={'':['ふつうの 炎',0,['#ffd34e','#ff7a2a']],abyss:['深淵の 紫炎',0,['#f0b8ff','#5a1a9a']],blue:['青い 炎',1000,['#9ae6ff','#3a7bd5']],green:['緑の 炎',1000,['#b8ff6a','#3f9a45']],purple:['紫の 炎',2000,['#ffb3ff','#8a4fd1']]};
 const cosOwn=k=>!!(SV.cos&&SV.cos.own[k]),fireCols=()=>(FIRE_COL[(SV.cos&&SV.cos.fire)||'']||FIRE_COL[''])[2];
+const jobAbN=s=>Object.values(SV.endBestJ||{}).filter(v=>v>=s).length;
 const ACH=[
  ['clear1','はじめての クリア','ステージを 1回 クリアする',()=>SV.clears>=1],['streak100','100連撃','1回の 冒険で 100連撃',c=>c&&c.maxStreak>=100],['streak500','500連撃','1回の 冒険で 500連撃',c=>c&&c.maxStreak>=500],
  ['nodmg','無傷の 勇者','ダメージを 受けずに ステージを クリア',c=>c&&c.win&&c.mode==='stage'&&!c.hurtN],['boss10','瞬殺','ボスを 出てから 10秒以内に たおす',c=>c&&c.bossDt!=null&&c.bossDt<=10],
@@ -39,6 +40,8 @@ const ACH=[
  ['shiny','きらめき','輝く 装備を 手に入れる',()=>!!(SV.stats||{}).shiny],['perfect','完璧主義','完璧な 装備を 手に入れる',()=>!!(SV.stats||{}).perfect],['lgGet','伝説との 出会い','伝説の 効果の 装備を 手に入れる',()=>nk(SV.lgBook)>=1],
  ['set3','そろい踏み','セット装備を 3つ そろえる',()=>nk(SV.setBook)>=1],['alv30','深淵の 遺物','深淵Lv30の 装備を 手に入れる',()=>((SV.stats||{}).alvMax||0)>=30],['rr50','こだわりの 職人','効果の 付け直しを 50回',()=>(SV.rrN||0)>=50],
  ['altar50','深淵の 信徒','祭壇を 合計 50段 強化',()=>altarSum()>=50],['allPerk','すべてを 手に','特典を すべて ひらく',()=>perkKeysOn().length>=PERKS.length],
+ ['jab5','深淵の 旅団','5つの ジョブで 深淵を 30分 生きのびる',()=>jobAbN(1800)>=5],['jab10','深淵の 師団','10の ジョブで 深淵を 30分 生きのびる',()=>jobAbN(1800)>=10],['jab25','百職の 深淵','すべての ジョブで 深淵を 30分 生きのびる',()=>jobAbN(1800)>=25],['jab25b','深淵を 統べる者','すべての ジョブで 深淵を 60分 生きのびる',()=>jobAbN(3600)>=25],
+ ['mutG','禁断の 錬成','装備の 変異で 大成功する',()=>!!(SV.stats||{}).mutGreat],
  ['retry','再挑戦','深淵を 途中から 始めて、そこから 10分 生きのびる',()=>!!(SV.stats||{}).retry],['fast','疾風迅雷','ヒットストップなし・4倍速で 魔界を クリア',c=>c&&c.fast]];
 const altarSum=()=>Object.values(SV.altar||{}).reduce((a,b)=>a+b,0);
 function noteItem(it){if(!it)return;SV.stats=SV.stats||{};if(it.shiny)SV.stats.shiny=1;if(itPerfect(it))SV.stats.perfect=1;if(it.lg){SV.lgBook=SV.lgBook||{};SV.lgBook[it.lg]=1}if(it.alv)SV.stats.alvMax=Math.max(SV.stats.alvMax||0,it.alv)}

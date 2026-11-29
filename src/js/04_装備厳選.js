@@ -17,7 +17,7 @@ function itemStats(it){const o={},m=(1+.1*it.ref)*(1+.05*(it.alv||0))*(it.shiny?
 function eqStats(){const o={dmg:0,hp:0,spd:0,cd:0,area:0,mag:0,xp:0,hira:0,gold:0,deep:0};for(const sl in SV.eq){const it=SV.inv.find(i=>i.id===SV.eq[sl]);if(it){const st=itemStats(it);for(const k in st)o[k]+=st[k]}}if(abOn('suppin5'))for(const k in o)o[k]*=1.1;o.cd=Math.min(o.cd,40);return o}
 const fmtSt=(k,v)=>AFX[k].n+(AFX[k].neg?'-':'+')+(AFX[k].dec?(Math.round(v*10)/10):Math.round(v))+AFX[k].u;
 function itemLines(it){const st=itemStats(it),wk=new Set((it.afx||[]).filter(a=>SV.want&&SV.want[a.k]).map(a=>a.k));return Object.keys(st).map(k=>wk.has(k)?'<b style="color:#d49a00">★'+fmtSt(k,st[k])+'</b>':fmtSt(k,st[k])).join('　')}
-const itemName=it=>(it.shiny?'✨':'')+(it.set?SETS[it.set][0]+'の ':'')+it.name+(it.ref?' +'+it.ref:'');
+const itemName=it=>(it.mut?'◈':'')+(it.shiny?'✨':'')+(it.set?SETS[it.set][0]+'の ':'')+it.name+(it.ref?' +'+it.ref:'');
 const maxHP=()=>Math.round((100+10*SV.up.hp+5*(SV.lv-1)+eqStats().hp)*flags().hp);
 const ALLY_EVO={
  slime:['ヒールスライム','heal'],bat:['ヴァンパイアバット','drain'],mush:['ねむりダケ','sleep'],wolf:['シルバーウルフ','thunder'],skull:['ガイコツ剣士','nova'],ghost:['ファントム','frost'],
