@@ -156,7 +156,7 @@ const STAGE_LEN=120,TF=180/STAGE_LEN;
 const KEY='pq3-vs';
 const DEF=()=>({comboBook:{},lv:1,exp:0,gold:0,up:{atk:0,hp:0,spd:0,slot:0},allies:{},party:[],book:{},runs:0,best:0,clears:0,waza:{},bring:[],inv:[],eq:{w:null,s:null,c:null},tego:{},job:'kenshi',jobs:{kenshi:{lv:1,exp:0},mahou:{lv:1,exp:0},mamono:{lv:1,exp:0},suppin:{lv:1,exp:0}},abil:[],ext:{},pw:[null,null,null],clear:[0,0,0,0,0,0],sel:{st:0,rd:1},cards:{},album:{},rkBook:{},opt:{sound:true,zoom:true}});
 const SV=Object.assign(DEF(),(()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return {}}})());
-const SAVE_V=3,GAME_VER='0.9.22';
+const SAVE_V=3,GAME_VER='0.9.23';
 function migrateSave(){const v=SV.v||0;
  if(v<3){SV.comboBook=SV.comboBook||{};SV.want=SV.want||{};SV.eqSets=SV.eqSets||{};SV.altar=SV.altar||{};SV.stats=SV.stats||{};SV.seen=SV.seen||{};SV.lgBook=SV.lgBook||{};SV.setBook=SV.setBook||{};SV.goals=SV.goals||{};SV.hist=SV.hist||[];SV.lose=SV.lose||{};
   (SV.inv||[]).forEach(it=>{it.afx=it.afx||[];it.cards=it.cards||[]});if(!Array.isArray(SV.pw))SV.pw=[null,null,null]}
@@ -299,14 +299,14 @@ const DIF={jp:4.5,lvx:1.7,st:[1,2,3.6,5.8,8.4,11.2],rdLin:1.4,rdExp:1.15,hp:1.25
 const PERKS=[
  ['spd2','rd',1,'2倍速が つかえる'],['inv60','rd',1,'装備を 60こまで 持てる',60],
  ['bring3','rd',2,'持って行ける 技が 3つに'],
- ['trial2','rd',3,'試練の祠の ごほうび 2倍'],['en2','rd',3,'ステージで 敵の 数を 2倍に できる'],['inv80','rd',3,'装備を 80こまで 持てる',80],
+ ['trial2','rd',3,'試練の祠の ごほうび 2倍'],['inv80','rd',3,'装備を 80こまで 持てる',80],
  ['ab9','rd',4,'アビリティを 9こまで はめられる'],
  ['ref11','rd',5,'精錬が +11まで できる'],['inv100','rd',5,'装備を 100こまで 持てる',100],
  ['ally6','rd',6,'仲間を 6体まで 連れて行ける'],
  ['spd3','rd',7,'3倍速が つかえる'],['inv150','rd',7,'装備を 150こまで 持てる',150],
  ['pw4','rd',8,'力の枠が 4つに'],
  ['myth','rd',9,'「神話」の 装備が 落ちる'],['inv200','rd',9,'装備を 200こまで 持てる',200],
- ['abyss','rd',10,'エンディング・無限の深淵と 祭壇が ひらく'],
+ ['abyss','rd',10,'エンディング・無限の深淵と 祭壇が ひらく'],['en2','rd',10,'ステージで 敵の 数を 2倍に できる'],
  ['arti','ab',5,'深淵の ボスが 神器を 落としやすく なる'],['inv250','ab',5,'装備を 250こまで 持てる',250],
  ['spd4','ab',10,'4倍速が つかえる'],['pw5','ab',10,'力の枠が 5つに'],
  ['ally7','ab',15,'仲間を 7体まで 連れて行ける'],['inv300','ab',15,'装備を 300こまで 持てる',300],
