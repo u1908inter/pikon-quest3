@@ -156,7 +156,7 @@ const STAGE_LEN=120,TF=180/STAGE_LEN;
 const KEY='pq3-vs';
 const DEF=()=>({comboBook:{},lv:1,exp:0,gold:0,up:{atk:0,hp:0,spd:0,slot:0},allies:{},party:[],book:{},runs:0,best:0,clears:0,waza:{},bring:[],inv:[],eq:{w:null,s:null,c:null},tego:{},job:'kenshi',jobs:{kenshi:{lv:1,exp:0},mahou:{lv:1,exp:0},mamono:{lv:1,exp:0},suppin:{lv:1,exp:0}},abil:[],ext:{},pw:[null,null,null],clear:[0,0,0,0,0,0],sel:{st:0,rd:1},cards:{},album:{},rkBook:{},opt:{sound:true,zoom:true}});
 const SV=Object.assign(DEF(),(()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return {}}})());
-const SAVE_V=3,GAME_VER='0.9.17';
+const SAVE_V=3,GAME_VER='0.9.18';
 function migrateSave(){const v=SV.v||0;
  if(v<3){SV.comboBook=SV.comboBook||{};SV.want=SV.want||{};SV.eqSets=SV.eqSets||{};SV.altar=SV.altar||{};SV.stats=SV.stats||{};SV.seen=SV.seen||{};SV.lgBook=SV.lgBook||{};SV.setBook=SV.setBook||{};SV.goals=SV.goals||{};SV.hist=SV.hist||[];SV.lose=SV.lose||{};
   (SV.inv||[]).forEach(it=>{it.afx=it.afx||[];it.cards=it.cards||[]});if(!Array.isArray(SV.pw))SV.pw=[null,null,null]}
@@ -299,7 +299,7 @@ const DIF={jp:4.5,lvx:1.7,st:[1,2,3.6,5.8,8.4,11.2],rdLin:1.4,rdExp:1.15,hp:1.25
 const PERKS=[
  ['spd2','rd',1,'2倍速が つかえる'],['inv60','rd',1,'装備を 60こまで 持てる',60],
  ['bring3','rd',2,'持って行ける 技が 3つに'],
- ['trial2','rd',3,'試練の祠の ごほうび 2倍'],['inv80','rd',3,'装備を 80こまで 持てる',80],
+ ['trial2','rd',3,'試練の祠の ごほうび 2倍'],['en2','rd',3,'ステージで 敵の 数を 2倍に できる'],['inv80','rd',3,'装備を 80こまで 持てる',80],
  ['ab9','rd',4,'アビリティを 9こまで はめられる'],
  ['ref11','rd',5,'精錬が +11まで できる'],['inv100','rd',5,'装備を 100こまで 持てる',100],
  ['ally6','rd',6,'仲間を 6体まで 連れて行ける'],
@@ -860,7 +860,7 @@ const throneOpen=()=>pOn('throne')||(SV.throneWin||0)>0;
 function startRun(mode){initAudio();mode=mode||'stage';let st=SV.sel.st,rd=SV.sel.rd,cond=null;
  if(mode==='endless'){st=0;rd=1}if(mode==='trial'){const T=todayTrial();st=T.st;rd=T.rd;cond=T.cond}if(mode==='throne'){st=5;rd=Math.max(10,maxRd())}
  let sv0=null;if(cond&&cond.includes('noab')){sv0=SV.abil;SV.abil=[]}const F0=flags(),m0=maxHP();if(sv0)SV.abil=sv0;const max=cond&&cond.includes('hp')?Math.max(1,Math.round(m0*.3)):m0;
- R={st,rd,mode,cond,sm:mode==='endless'?abyBase():stMul(st,rd),sm0:mode==='endless'?abyBase():3,cardsGot:[],E:eqStats(),F:F0,jg:0,tq:[],renkei:{},vampB:6,boostT:-9,corpses:[],parts:[],vx:0,vy:0,hs:0,shk:0,waza:{},wazaUse:{},hiraLog:[],loot:[],streak:0,lastKill:-9,bulb:-9,stops:0,t:0,x:0,y:0,hp:max,max,face:1,fx:1,fy:0,inv:0,lv:1,xp:0,xpTot:0,need:4,kills:0,gold:0,weapons:{[(cond&&cond.find(c=>WEAP[c]))||curWeapon()]:1},wt:{},pass:{},evo:{},en:[],gems:[],shots:[],allies:[],pops:[],nums:[],newAllies:[],paused:false,over:false,acc:0,events:{},heartGiven:false,boss:null,queue:0,banner:null};
+ R={st,rd,mode,cond,en2:mode==='stage'&&pOn('en2')&&!!SV.opt.en2,sm:mode==='endless'?abyBase():stMul(st,rd),sm0:mode==='endless'?abyBase():3,cardsGot:[],E:eqStats(),F:F0,jg:0,tq:[],renkei:{},vampB:6,boostT:-9,corpses:[],parts:[],vx:0,vy:0,hs:0,shk:0,waza:{},wazaUse:{},hiraLog:[],loot:[],streak:0,lastKill:-9,bulb:-9,stops:0,t:0,x:0,y:0,hp:max,max,face:1,fx:1,fy:0,inv:0,lv:1,xp:0,xpTot:0,need:4,kills:0,gold:0,weapons:{[(cond&&cond.find(c=>WEAP[c]))||curWeapon()]:1},wt:{},pass:{},evo:{},en:[],gems:[],shots:[],allies:[],pops:[],nums:[],newAllies:[],paused:false,over:false,acc:0,events:{},heartGiven:false,boss:null,queue:0,banner:null};
  if(!(cond&&cond.includes('noally')))SV.party.filter(k=>SV.allies[k]).slice(0,allySlots()).forEach(k=>addAlly(k));
  SV.bring.filter(k=>SV.waza[k]).slice(0,bringN()).forEach(k=>{R.waza[k]={t:1}});
  if(mode==='stage'){const n=Math.min(5,(SV.lose||{})[st+'-'+rd]||0);if(n>0){R.F.dmg*=1+.05*n;R.F.taken*=1-.05*n;R.tq.push({at:.3,f:()=>banner('粘りの 手応え +'+5*n+'%','倒されるたびに、この ステージで 少し 有利に なる')})}}
@@ -1123,19 +1123,19 @@ function allyTick(dt){R.allies=R.allies.filter(a=>!a.until||R.t<a.until);comboTi
 /* ---------- 進行 ---------- */
 /* 深淵の 敵の 数：層ごとに 10段階で ふえる（重くなったら 自動で おさえる） */
 const ABYSS_CAP=[60,90,120,150,190,230,270,310,350,400];
-const EN2=()=>SV.opt.en2?2:1;
-function abyssCap(m){const base=ABYSS_CAP[Math.min(ABYSS_CAP.length-1,m)];if(R.capLim==null)R.capLim=9999;return Math.max(60,Math.min(base*EN2(),R.capLim))}
+const EN2=()=>R&&R.mode==='stage'&&R.en2?2:1;
+function abyssCap(m){const base=ABYSS_CAP[Math.min(ABYSS_CAP.length-1,m)];if(R.capLim==null)R.capLim=9999;return Math.max(60,Math.min(base,R.capLim))}
 function perfGuard(dt){if(!R||R.mode!=='endless')return;R.pfT=(R.pfT||0)+dt;R.pfN=(R.pfN||0)+1;if(R.pfT<2)return;const fps=R.pfN/R.pfT;R.pfT=0;R.pfN=0;const want=(SV.opt.fps30||QL()==='low')?26:44;
  if(fps<want&&R.en.length>60){R.capLim=Math.max(60,Math.round(Math.min(R.capLim||9999,R.en.length)*.88))}else if(fps>want+8&&R.capLim<9999){R.capLim=Math.round(R.capLim*1.05)+2;if(R.capLim>420)R.capLim=9999}}
 const abyBase=()=>Math.max(3,ABY.base*stMul(5,10));
 function abyssStarts(){const o=[];for(let m=5;m*60<=(SV.endBest||0);m+=5)o.push(m);return o}
 function startAbyss(m){startRun('endless');if(m>0){R.t=R.t0=m*60;R.dbgAuto=true;const q=Math.round(m*3.5);R.queue+=q;R.lv+=q;R.need=Math.round(4+R.lv*3+R.lv*R.lv*.12);banner('深淵 '+(m+1)+'層から','ここまでの 成長を 取りもどす')}}
 function endlessDir(dt){const t=Math.max(0,R.t),m=Math.floor(t/60),st=m%6;if(st!==R.st){R.st=st;banner('深淵 '+(m+1)+'層',STAGES[st].n+'の 魔物が あふれだす')}
- R.sm=R.sm0*Math.pow(ABY.hp,t/60);R.smD=R.sm0*Math.pow(ABY.dmg,t/60);const ST=STAGES[st];const cap=abyssCap(m);R.acc+=dt*DIF.dens*EN2()*Math.max(Math.min(16,3+t/12),cap/9/EN2())*(R.F.lure?1.25:1);while(R.acc>=1&&R.en.length<cap){R.acc--;spawn(rnd()<.4?ST.foes[1]:ST.foes[0])}
+ R.sm=R.sm0*Math.pow(ABY.hp,t/60);R.smD=R.sm0*Math.pow(ABY.dmg,t/60);const ST=STAGES[st];const cap=abyssCap(m);R.acc+=dt*DIF.dens*Math.max(Math.min(16,3+t/12),cap/9)*(R.F.lure?1.25:1);while(R.acc>=1&&R.en.length<cap){R.acc--;spawn(rnd()<.4?ST.foes[1]:ST.foes[0])}
  if(t-m*60>25&&!R.events['e'+m]){R.events['e'+m]=1;spawn(ST.elite);if(m>=3)spawn(ST.elite)}
  if(t-m*60>50&&!R.events['b'+m]&&!R.boss){R.events['b'+m]=1;R.boss=spawn(ST.boss,R.x,R.y+dyTop()+10);R.bossAt=R.t;banner(ETYPE[ST.boss].n+'が あらわれた！','深淵の ボス');sfx.boss()}
  if(R.boss&&rnd()<dt*.5)for(let i=0;i<4;i++)spawn(ST.foes[0],R.boss.x+(rnd()-.5)*30,R.boss.y+(rnd()-.5)*30)}
-function throneDir(dt){const t=R.t,ST=STAGES[5];R.acc+=dt*DIF.dens*EN2()*Math.min(14,3+t/10);while(R.acc>=1&&R.en.length<200*EN2()){R.acc--;spawn(rnd()<.5?ST.foes[1]:ST.foes[0])}
+function throneDir(dt){const t=R.t,ST=STAGES[5];R.acc+=dt*DIF.dens*Math.min(14,3+t/10);while(R.acc>=1&&R.en.length<200){R.acc--;spawn(rnd()<.5?ST.foes[1]:ST.foes[0])}
  if(t>3&&!R.events.boss){R.events.boss=1;R.boss=spawn('tmaou',R.x,R.y+dyTop()+10);R.boss.hp*=3;R.boss.max*=3;R.bossAt=R.t;banner('真・魔王ピコールが あらわれた！','たおせば 神器が 手に入る');sfx.boss()}
  if(t>30&&rnd()<dt*.05&&R.en.filter(e=>e.T.elite).length<3)spawn(ST.elite);
  if(R.boss&&rnd()<dt*.8)for(let i=0;i<5;i++)spawn(ST.foes[1],R.boss.x+(rnd()-.5)*40,R.boss.y+(rnd()-.5)*40)}
@@ -1524,7 +1524,7 @@ function panelDebug(){const bak=!!lsGet(DBG_BAK);
  '<h3>すぐ 試す</h3><p class="hint">いまの データの まま 始める。深淵は その 時間までに 上がる ぶんの レベルアップ（自動で 選ぶ）を してから 始まる。</p><div class="row" style="flex-wrap:wrap;gap:6px">'+
  [5,10,20,30].map(m=>'<button class="btn sm" style="white-space:nowrap" data-act="dbgAbyss" data-v="'+m+'">深淵 '+m+'分〜</button>').join('')+
  '<button class="btn sm" style="white-space:nowrap" data-act="dbgBoss">ボス戦から</button><button class="btn sm danger" style="white-space:nowrap" data-act="dbgThrone">玉座へ</button></div>'+
- '<h3>倍速の 制限を 外す</h3><div class="row"><button class="btn '+(SV.opt.spdFree?'primary':'')+'" data-act="tgl" data-k="spdFree" data-v="1">外す</button><button class="btn '+(SV.opt.spdFree?'':'primary')+'" data-act="tgl" data-k="spdFree" data-v="0">特典どおり</button></div><p class="hint">外すと、特典で ひらいていない 倍速も えらべる。</p>'+'<h3>敵 2倍モード（ためし）</h3><div class="row"><button class="btn '+(SV.opt.en2?'primary':'')+'" data-act="tgl" data-k="en2" data-v="1">オン</button><button class="btn '+(SV.opt.en2?'':'primary')+'" data-act="tgl" data-k="en2" data-v="0">オフ</button></div><p class="hint">敵の 出る 量と 画面に いられる 上限を 2倍に する。深淵・玉座にも 効く。</p>'+'<h3>冒険中の 無敵</h3><div class="row"><button class="btn '+(SV.opt.dbgGod?'primary':'')+'" data-act="tgl" data-k="dbgGod" data-v="1">オン</button><button class="btn '+(SV.opt.dbgGod?'':'primary')+'" data-act="tgl" data-k="dbgGod" data-v="0">オフ</button></div><p class="hint">ゆうしゃが ダメージを 受けない。</p>'+
+ '<h3>倍速の 制限を 外す</h3><div class="row"><button class="btn '+(SV.opt.spdFree?'primary':'')+'" data-act="tgl" data-k="spdFree" data-v="1">外す</button><button class="btn '+(SV.opt.spdFree?'':'primary')+'" data-act="tgl" data-k="spdFree" data-v="0">特典どおり</button></div><p class="hint">外すと、特典で ひらいていない 倍速も えらべる。</p>'+'<h3>冒険中の 無敵</h3><div class="row"><button class="btn '+(SV.opt.dbgGod?'primary':'')+'" data-act="tgl" data-k="dbgGod" data-v="1">オン</button><button class="btn '+(SV.opt.dbgGod?'':'primary')+'" data-act="tgl" data-k="dbgGod" data-v="0">オフ</button></div><p class="hint">ゆうしゃが ダメージを 受けない。</p>'+
  '<h3>おまけ</h3><div class="row" style="flex-wrap:wrap;gap:6px"><button class="btn sm" style="white-space:nowrap" data-act="dbgGold">+100万G</button><button class="btn sm" style="white-space:nowrap" data-act="dbgAbyssP">深淵のかけら +100</button><button class="btn sm" style="white-space:nowrap" data-act="dbgDay">試練を もう一度</button><button class="btn sm" style="white-space:nowrap" data-act="dbgEnd" data-v="300">深淵の 記録 +5分</button><button class="btn sm" style="white-space:nowrap" data-act="dbgEnd" data-v="0">深淵の 記録を 0に</button></div>'}
 
 /* ---------- エンディング ---------- */
@@ -1609,6 +1609,7 @@ function panelStage(){const br=SV.bring.filter(k=>SV.waza[k]),sel=SV.sel,mr=maxR
  let h='<h3>しゅつげき</h3><div class="row" style="justify-content:center;gap:14px"><button class="btn sm" data-act="rd" data-v="-1"'+(sel.rd<=1?' disabled':'')+'>◀</button><span style="font-size:18px">'+sel.rd+'周目</span><button class="btn sm" data-act="rd" data-v="1"'+(sel.rd>=mr?' disabled':'')+'>▶</button></div>';
  h+='<div class="stages" style="margin-top:6px">'+STAGES.map((S2,i)=>{const op=stOpen(i,sel.rd),cl=(SV.clear[i]||0)>=sel.rd;return op?'<button class="stg'+(i===sel.st?' on':'')+'" data-act="st" data-i="'+i+'" style="text-align:left;cursor:pointer;color:var(--ink);border-style:solid;border-color:'+(i===sel.st?'var(--ink)':'var(--line)')+'"><b>'+S2.n+(cl?' <span class="tag">クリア</span>':'')+'</b>ボス '+ETYPE[S2.boss].n+'</button>':'<div class="stg"><b>？？？</b>'+(i===0?(sel.rd-1)+'周目の 魔界を クリアで ひらく':STAGES[i-1].n+'を クリアで ひらく')+'</div>'}).join('')+'</div>';
  h+='<p class="hint">敵の強さ ×'+stMul(sel.st,sel.rd).toFixed(1)+'　出てくる敵：'+ST.foes.map(k=>ETYPE[k].n).join('・')+'・'+ETYPE[ST.elite].n+'（強敵）<br>2分 生きのびると ボスが 出る。倒れても、ためた経験値・仲間・装備・カードは 持ち帰れる。</p>';
+ if(pOn('en2'))h+='<h3>敵の 数</h3><div class="row"><button class="btn '+(SV.opt.en2?'':'primary')+'" data-act="tgl" data-k="en2" data-v="0">ふつう</button><button class="btn '+(SV.opt.en2?'primary':'')+'" data-act="tgl" data-k="en2" data-v="1">2倍</button></div><p class="hint">2倍に すると 敵が わらわら 出る（ステージだけ。深淵・玉座・試練は ふつう）。重いときは 設定の「動作・画面」を 軽く してね。</p>';
  h+='<button class="btn primary big" data-act="sortie">'+ST.n+' '+sel.rd+'周目へ しゅつげき</button>'+
  '<h3>パーティ</h3><div class="list">'+heroLi()+SV.party.filter(k=>SV.allies[k]).slice(0,allySlots()).map(k=>'<div class="li">'+sprImg(ALLY[k].sp,allyPal(k),30)+'<div class="body"><div class="t"><span>'+allyName(k)+'</span><span>Lv'+SV.allies[k].lv+'</span></div><div class="d">'+ALLY[k].d+'</div></div></div>').join('')+'</div>'+
  (Object.keys(SV.allies).length?'':'<p class="hint">まだ 仲間が いない。草原の敵が 落とす ハートを 拾うと 仲間に なる。</p>')+
