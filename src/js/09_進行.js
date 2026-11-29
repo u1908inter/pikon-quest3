@@ -1,23 +1,24 @@
 /* ---------- 進行 ---------- */
 /* 深淵の 敵の 数：層ごとに 10段階で ふえる（重くなったら 自動で おさえる） */
 const ABYSS_CAP=[60,90,120,150,190,230,270,310,350,400];
-function abyssCap(m){const base=ABYSS_CAP[Math.min(ABYSS_CAP.length-1,m)];if(R.capLim==null)R.capLim=9999;return Math.max(60,Math.min(base,R.capLim))}
+const EN2=()=>SV.opt.en2?2:1;
+function abyssCap(m){const base=ABYSS_CAP[Math.min(ABYSS_CAP.length-1,m)];if(R.capLim==null)R.capLim=9999;return Math.max(60,Math.min(base*EN2(),R.capLim))}
 function perfGuard(dt){if(!R||R.mode!=='endless')return;R.pfT=(R.pfT||0)+dt;R.pfN=(R.pfN||0)+1;if(R.pfT<2)return;const fps=R.pfN/R.pfT;R.pfT=0;R.pfN=0;const want=(SV.opt.fps30||QL()==='low')?26:44;
  if(fps<want&&R.en.length>60){R.capLim=Math.max(60,Math.round(Math.min(R.capLim||9999,R.en.length)*.88))}else if(fps>want+8&&R.capLim<9999){R.capLim=Math.round(R.capLim*1.05)+2;if(R.capLim>420)R.capLim=9999}}
 const abyBase=()=>Math.max(3,ABY.base*stMul(5,10));
 function abyssStarts(){const o=[];for(let m=5;m*60<=(SV.endBest||0);m+=5)o.push(m);return o}
 function startAbyss(m){startRun('endless');if(m>0){R.t=R.t0=m*60;R.dbgAuto=true;const q=Math.round(m*3.5);R.queue+=q;R.lv+=q;R.need=Math.round(4+R.lv*3+R.lv*R.lv*.12);banner('深淵 '+(m+1)+'層から','ここまでの 成長を 取りもどす')}}
 function endlessDir(dt){const t=Math.max(0,R.t),m=Math.floor(t/60),st=m%6;if(st!==R.st){R.st=st;banner('深淵 '+(m+1)+'層',STAGES[st].n+'の 魔物が あふれだす')}
- R.sm=R.sm0*Math.pow(ABY.hp,t/60);R.smD=R.sm0*Math.pow(ABY.dmg,t/60);const ST=STAGES[st];const cap=abyssCap(m);R.acc+=dt*DIF.dens*Math.max(Math.min(16,3+t/12),cap/9)*(R.F.lure?1.25:1);while(R.acc>=1&&R.en.length<cap){R.acc--;spawn(rnd()<.4?ST.foes[1]:ST.foes[0])}
+ R.sm=R.sm0*Math.pow(ABY.hp,t/60);R.smD=R.sm0*Math.pow(ABY.dmg,t/60);const ST=STAGES[st];const cap=abyssCap(m);R.acc+=dt*DIF.dens*EN2()*Math.max(Math.min(16,3+t/12),cap/9/EN2())*(R.F.lure?1.25:1);while(R.acc>=1&&R.en.length<cap){R.acc--;spawn(rnd()<.4?ST.foes[1]:ST.foes[0])}
  if(t-m*60>25&&!R.events['e'+m]){R.events['e'+m]=1;spawn(ST.elite);if(m>=3)spawn(ST.elite)}
  if(t-m*60>50&&!R.events['b'+m]&&!R.boss){R.events['b'+m]=1;R.boss=spawn(ST.boss,R.x,R.y+dyTop()+10);R.bossAt=R.t;banner(ETYPE[ST.boss].n+'が あらわれた！','深淵の ボス');sfx.boss()}
  if(R.boss&&rnd()<dt*.5)for(let i=0;i<4;i++)spawn(ST.foes[0],R.boss.x+(rnd()-.5)*30,R.boss.y+(rnd()-.5)*30)}
-function throneDir(dt){const t=R.t,ST=STAGES[5];R.acc+=dt*DIF.dens*Math.min(14,3+t/10);while(R.acc>=1&&R.en.length<200){R.acc--;spawn(rnd()<.5?ST.foes[1]:ST.foes[0])}
+function throneDir(dt){const t=R.t,ST=STAGES[5];R.acc+=dt*DIF.dens*EN2()*Math.min(14,3+t/10);while(R.acc>=1&&R.en.length<200*EN2()){R.acc--;spawn(rnd()<.5?ST.foes[1]:ST.foes[0])}
  if(t>3&&!R.events.boss){R.events.boss=1;R.boss=spawn('tmaou',R.x,R.y+dyTop()+10);R.boss.hp*=3;R.boss.max*=3;R.bossAt=R.t;banner('真・魔王ピコールが あらわれた！','たおせば 神器が 手に入る');sfx.boss()}
  if(t>30&&rnd()<dt*.05&&R.en.filter(e=>e.T.elite).length<3)spawn(ST.elite);
  if(R.boss&&rnd()<dt*.8)for(let i=0;i<5;i++)spawn(ST.foes[1],R.boss.x+(rnd()-.5)*40,R.boss.y+(rnd()-.5)*40)}
 function director(dt){if(R.mode==='endless'){endlessDir(dt);return}if(R.mode==='throne'){throneDir(dt);return}const t=R.t,ST=STAGES[R.st];
- if(t<STAGE_LEN||!R.events.boss){R.acc+=dt*DIF.dens*(R.cond&&R.cond.includes('many')?2:1)*Math.min(14+2*R.st,(1.6+t*TF/14)*(1+.12*R.st))*(R.F.lure?1.25:1);while(R.acc>=1&&R.en.length<240){R.acc--;spawn(t>25/TF&&rnd()<Math.min(.5,.15+t*TF/360)?ST.foes[1]:ST.foes[0])}}
+ if(t<STAGE_LEN||!R.events.boss){R.acc+=dt*DIF.dens*EN2()*(R.cond&&R.cond.includes('many')?2:1)*Math.min(14+2*R.st,(1.6+t*TF/14)*(1+.12*R.st))*(R.F.lure?1.25:1);while(R.acc>=1&&R.en.length<240*EN2()){R.acc--;spawn(t>25/TF&&rnd()<Math.min(.5,.15+t*TF/360)?ST.foes[1]:ST.foes[0])}}
  if(t>30&&!R.events.e1){R.events.e1=1;spawn(ST.elite);banner(ETYPE[ST.elite].n+'が あらわれた','倒すと 宝箱を 落とす')}
  if(t>60&&!R.events.ring){R.events.ring=1;for(let i=0;i<26;i++){const a=i/26*Math.PI*2;spawn(ST.foes[1],R.x+Math.cos(a)*120,R.y+Math.sin(a)*150)}banner(ETYPE[ST.foes[1]].n+'の むれ！','')}
  if(t>87&&!R.events.e2){R.events.e2=1;spawn(ST.elite);spawn(ST.elite)}
