@@ -17,7 +17,7 @@ function stuckHints(){const o=[];try{
 function endRun(win){if(R.over)return;const pk0=perkKeysOn();R.over=true;R.paused=true;hud.style.display='none';jb.style.display='none';
  if(R.mode==='endless')R.xpTot*=ABY.xp;
  const before=SV.lv;SV.exp+=Math.round(R.xpTot);while(SV.exp>=metaNeed(SV.lv)){SV.exp-=metaNeed(SV.lv);SV.lv++}
- const gold=Math.round((R.gold+R.kills/10*(1+.3*R.st)+(win?40*(1+R.st)*R.rd:0))*R.F.gold*(1+(R.F.invest||0)));SV.gold+=gold;
+ const gold=Math.round((R.gold+R.kills/10*(1+.3*R.st)+(win?40*(1+R.st)*R.rd:0))*R.F.gold*(1+(R.F.invest||0)));SV.gold+=gold;if(R.mode==='stage'||R.mode==='endless')idleNote(R.xpTot,gold,R.t-(R.t0||0));
  const lines=[];R.newAllies.forEach(k=>{if(!SV.allies[k]){SV.allies[k]={lv:1,exp:0};if(SV.party.length<allySlots())SV.party.push(k);lines.push(ALLY[k].n+'が仲間に加わった')}});
  R.allies.forEach(a=>{const A=SV.allies[a.k];if(!A||a.until)return;A.exp+=Math.round(R.xpTot*.5*R.F.allyXp);const b0=A.lv;while(A.lv<allyCap(A)&&A.exp>=allyNeed(A.lv)){A.exp-=allyNeed(A.lv);A.lv++}if(A.lv>=allyCap(A))A.exp=0;if(A.lv>b0)lines.push(allyName(a.k)+'がLv'+A.lv+'になった'+(A.lv>=allyCap(A)?'（最大）':A.evo&&A.lv>ALLY_MAX?'（限界突破）':''))});
  {const J=SV.jobs[SV.job],JD=JOBS[SV.job],l0=J.lv,open0=Object.keys(JOBS).filter(jobOpen);J.exp+=Math.round(R.xpTot*R.F.jobXp);while(J.lv<JOB_MAX&&J.exp>=jobNeed(J.lv)){J.exp-=jobNeed(J.lv);J.lv++}

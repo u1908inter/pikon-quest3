@@ -156,14 +156,14 @@ const STAGE_LEN=120,TF=180/STAGE_LEN;
 const KEY='pq3-vs';
 const DEF=()=>({comboBook:{},lv:1,exp:0,gold:0,up:{atk:0,hp:0,spd:0,slot:0},allies:{},party:[],book:{},runs:0,best:0,clears:0,waza:{},bring:[],inv:[],eq:{w:null,s:null,c:null},tego:{},job:'kenshi',jobs:{kenshi:{lv:1,exp:0},mahou:{lv:1,exp:0},mamono:{lv:1,exp:0},suppin:{lv:1,exp:0}},abil:[],ext:{},pw:[null,null,null],clear:[0,0,0,0,0,0],sel:{st:0,rd:1},cards:{},album:{},rkBook:{},opt:{sound:true,zoom:true}});
 const SV=Object.assign(DEF(),(()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return {}}})());
-const SAVE_V=3,GAME_VER='0.9.20';
+const SAVE_V=3,GAME_VER='0.9.21';
 function migrateSave(){const v=SV.v||0;
  if(v<3){SV.comboBook=SV.comboBook||{};SV.want=SV.want||{};SV.eqSets=SV.eqSets||{};SV.altar=SV.altar||{};SV.stats=SV.stats||{};SV.seen=SV.seen||{};SV.lgBook=SV.lgBook||{};SV.setBook=SV.setBook||{};SV.goals=SV.goals||{};SV.hist=SV.hist||[];SV.lose=SV.lose||{};
   (SV.inv||[]).forEach(it=>{it.afx=it.afx||[];it.cards=it.cards||[]});if(!Array.isArray(SV.pw))SV.pw=[null,null,null]}
  SV.v=SAVE_V}
 migrateSave();
 let lastSave=0,_saveWarned=false,_saveErr='';
-function saveNow(){if(window._noSave)return true;try{_saveErr='';localStorage.setItem(KEY,JSON.stringify(SV));lastSave=Date.now();return true}catch(e){_saveErr=(e&&e.name)||'err';saveFailed();return false}}
+function saveNow(){if(window._noSave)return true;try{_saveErr='';SV.lastActive=Date.now();localStorage.setItem(KEY,JSON.stringify(SV));lastSave=Date.now();return true}catch(e){_saveErr=(e&&e.name)||'err';saveFailed();return false}}
 const save=()=>{saveNow()};
 /* アクセス解析（GitHub Pages の 公開版だけ。セーブごとに 1回ずつ 送る） */
 function track(k,title){try{const gc=window.goatcounter;if(!gc||typeof gc.count!=='function'||SV.debug)return;SV.trk=SV.trk||{};if(SV.trk[k])return;SV.trk[k]=1;const h=location.hostname,site=h.includes('github.io')?'':h.includes('plicy')?'plicy-':'x-';gc.count({path:'pq3-'+site+k,title:'PQ3 '+title,event:true})}catch(_){}}
@@ -1264,7 +1264,7 @@ function stuckHints(){const o=[];try{
 function endRun(win){if(R.over)return;const pk0=perkKeysOn();R.over=true;R.paused=true;hud.style.display='none';jb.style.display='none';
  if(R.mode==='endless')R.xpTot*=ABY.xp;
  const before=SV.lv;SV.exp+=Math.round(R.xpTot);while(SV.exp>=metaNeed(SV.lv)){SV.exp-=metaNeed(SV.lv);SV.lv++}
- const gold=Math.round((R.gold+R.kills/10*(1+.3*R.st)+(win?40*(1+R.st)*R.rd:0))*R.F.gold*(1+(R.F.invest||0)));SV.gold+=gold;
+ const gold=Math.round((R.gold+R.kills/10*(1+.3*R.st)+(win?40*(1+R.st)*R.rd:0))*R.F.gold*(1+(R.F.invest||0)));SV.gold+=gold;if(R.mode==='stage'||R.mode==='endless')idleNote(R.xpTot,gold,R.t-(R.t0||0));
  const lines=[];R.newAllies.forEach(k=>{if(!SV.allies[k]){SV.allies[k]={lv:1,exp:0};if(SV.party.length<allySlots())SV.party.push(k);lines.push(ALLY[k].n+'が仲間に加わった')}});
  R.allies.forEach(a=>{const A=SV.allies[a.k];if(!A||a.until)return;A.exp+=Math.round(R.xpTot*.5*R.F.allyXp);const b0=A.lv;while(A.lv<allyCap(A)&&A.exp>=allyNeed(A.lv)){A.exp-=allyNeed(A.lv);A.lv++}if(A.lv>=allyCap(A))A.exp=0;if(A.lv>b0)lines.push(allyName(a.k)+'がLv'+A.lv+'になった'+(A.lv>=allyCap(A)?'（最大）':A.evo&&A.lv>ALLY_MAX?'（限界突破）':''))});
  {const J=SV.jobs[SV.job],JD=JOBS[SV.job],l0=J.lv,open0=Object.keys(JOBS).filter(jobOpen);J.exp+=Math.round(R.xpTot*R.F.jobXp);while(J.lv<JOB_MAX&&J.exp>=jobNeed(J.lv)){J.exp-=jobNeed(J.lv);J.lv++}
@@ -1560,6 +1560,7 @@ function soundTest(){SV.heard=SV.heard||{};const n=SND_LIST.filter(([k])=>SV.hea
 const HELP=[['きほん','画面を ドラッグして 動く。攻撃は 装備している 武器で 自動で 出る。2分 生きのびると ボスが 出て、たおすと クリア。倒れても 経験値・仲間・装備・カードは 持ち帰れる。'],
  ['ランクと レベル','<b>勇者ランク</b>は ずっと 残る 強さ。冒険で ためた 経験値で 上がり、HPと 攻撃力が のびる（100から 先は 限界突破）。<br><b>Lv</b>は その 冒険の 中だけの 強さ。ひし形を 拾うと 上がり、強化を 1つ えらべる（設定で 自動選択にも できる）。冒険が おわると Lv1に もどる。'],
  ['武器の 進化','冒険中の レベルアップで 武器を Lv5（最大）まで 上げ、決まった 強化（ちから・れんしゃ・ひろさ・はやさ の どれか）を 1つ 取ると、次の レベルアップで 進化を えらべる。精錬とは 関係ない。条件は「技」→「進化」で 見られる。'],
+ ['留守の あいだの 成果','ゲームを とじている あいだも、仲間たちが 経験値・ゴールド・JPを ためて くれる（最大 8時間ぶん、10分 以上 はなれると もらえる）。量は さいきんの 出撃の 1分あたりの 成果で きまる。'],
  ['深淵の 呪い','深淵で 60分 生きのびると ひらく。潜る 前に 呪いを 選ぶと、合計ptに 応じて 深淵のかけらと 神器が 出やすく なる。生きのびた 時間は ふだんの 記録にも 数える。'],
  ['装備の 変異','深淵が ひらいたら、装備を ひらいて 深淵のかけら 10で 1回だけ 変異できる。効果が 増える・品質120%に なる・変化なし・効果が 消える の どれか。変異後は 精錬と 付け直しが できない。'],
  ['技と 連携','技は 戦いの 中で ひらめく。2つの 技が 続けて 出ると 連携。技は 武器の 系統（斬・投・魔）で 出る ものが かわる。'],
@@ -2160,6 +2161,26 @@ function loopBody(now){if((SV.opt.fps30||QL()==='low')&&now-lastF<30){requestAni
  if(R&&!R.paused&&!R.over)try{if(R.shk>0)R.shk=Math.max(0,R.shk-dt*30);if(R.hs>0)R.hs-=dt;else if(R.slow>0){R.slow-=dt;step(dt*.18)}else{const sp=effSpd();for(let i=0;i<sp&&!R.over&&!R.paused;i++)step(dt)}if(R.queue>0&&!R.over)levelUp();hudUp();if(!R.paused&&!R.over&&(R.tipT=(R.tipT||0)+dt)>.3){R.tipT=0;tipCheck()}}catch(e){logErr('step',e)}
  try{draw()}catch(e){logErr('draw',e);try{g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over'}catch(_){}}requestAnimationFrame(loop)}
 
+// ===== 留守のあいだの成果（とじている あいだも 仲間が がんばる。最大 8時間） =====
+// 直近の 出撃の「1分あたりの 成果」（SV.idleAvg）を もとに、留守1時間あたり IDLE_MPH 分ぶんの 経験値・ゴールド・JPを わたす
+const IDLE_MAX_H=8,IDLE_MPH=4,IDLE_MIN_MS=10*60000;
+function idleNote(xp,gold,sec){if(!(sec>=20))return;const m=sec/60,x=xp/m,g=gold/m,A=SV.idleAvg;SV.idleAvg=A&&A.pm?{pm:1,xp:Math.round(A.xp*.7+x*.3),gold:Math.round(A.gold*.7+g*.3)}:{pm:1,xp:Math.round(x),gold:Math.round(g)}}
+function grantIdle(ms){const A=SV.idleAvg;if(ms<IDLE_MIN_MS||!A||!A.pm||!((SV.clear[0]||0)>=1))return null;
+ const h=Math.min(IDLE_MAX_H,ms/3600000),n=h*IDLE_MPH,F=flags(),xp=Math.round(A.xp*n),gold=Math.round(A.gold*n);if(xp<1&&gold<1)return null;
+ const lv0=SV.lv;SV.exp+=xp;while(SV.exp>=metaNeed(SV.lv)){SV.exp-=metaNeed(SV.lv);SV.lv++}SV.gold+=gold;
+ const J=SV.jobs[SV.job],jl0=J.lv,jp=Math.round(xp*F.jobXp);J.exp+=jp;while(J.lv<JOB_MAX&&J.exp>=jobNeed(J.lv)){J.exp-=jobNeed(J.lv);J.lv++}
+ const al=[];SV.party.filter(k=>SV.allies[k]).slice(0,allySlots()).forEach(k=>{const B=SV.allies[k],b0=B.lv;B.exp+=Math.round(xp*.5*F.allyXp);while(B.lv<allyCap(B)&&B.exp>=allyNeed(B.lv)){B.exp-=allyNeed(B.lv);B.lv++}if(B.lv>=allyCap(B))B.exp=0;if(B.lv>b0)al.push(allyName(k)+' Lv'+B.lv)});
+ return{h,xp,gold,jp,rank:SV.lv-lv0,job:J.lv-jl0,al}}
+function showIdle(r){const hh=Math.floor(r.h),mm=Math.round((r.h-hh)*60);try{sfx.hira()}catch(_){}
+ modal('<h2 style="text-align:center">おかえりなさい！</h2><p style="text-align:center">'+(hh?hh+'時間':'')+mm+'分の あいだ、仲間たちが がんばっていた。</p>'+
+  '<div class="stats"><div><span>経験値</span>+'+r.xp.toLocaleString()+'</div><div><span>ゴールド</span>+'+r.gold.toLocaleString()+'G</div><div><span>JP（'+JOBS[SV.job].n+'）</span>+'+r.jp.toLocaleString()+'</div>'+(r.rank?'<div><span>勇者ランク</span>+'+r.rank+'</div>':'')+(r.job?'<div><span>ジョブLv</span>+'+r.job+'</div>':'')+'</div>'+
+  (r.al.length?'<p class="hint">レベルアップした 仲間：'+r.al.join('・')+'</p>':'')+
+  '<p class="hint" style="text-align:center">ゲームを とじている あいだも、最大 '+IDLE_MAX_H+'時間ぶん 成果が たまる（さいきんの 出撃の 成果を もとに 計算）。</p><div class="opts"><button class="btn primary" data-m="ok">うけとる</button></div>',()=>{mbox.onclick=e=>{if(e.target.closest('[data-m]')){closeModal();renderCamp()}}})}
+let idlePend=null,idleHid=null;document.addEventListener('visibilitychange',()=>{if(document.hidden)idleHid=Date.now()});
+function checkIdle(last0){const now=Date.now(),last=last0!=null?last0:(SV.lastActive||0);SV.lastActive=now;if(!last)return;const r=grantIdle(now-last);if(!r)return;save();idlePend=r;idleFlush()}
+function idleFlush(){if(!idlePend)return;if(!modalEl.hidden||(R&&!R.over)){setTimeout(idleFlush,600);return}const r=idlePend;idlePend=null;showIdle(r)}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!(R&&!R.over))checkIdle(idleHid)});
+const idleLast0=SV.lastActive||0;setTimeout(()=>{try{checkIdle(idleLast0)}catch(e){logErr('idle',e)}},0);
 /* ---------- 入力 ---------- */
 const rect=()=>cv.getBoundingClientRect();
 cv.addEventListener('pointerdown',e=>{if(!R){const r0=rect();campTap((e.clientX-r0.left)/r0.width*VW,(e.clientY-r0.top)/r0.height*VH);return}if(stick.on)return;const r=rect();stick.on=true;stick.id=e.pointerId;stick.ox=e.clientX-r.left;stick.oy=e.clientY-r.top;stick.x=stick.y=0;try{cv.setPointerCapture(e.pointerId)}catch(_){}});
