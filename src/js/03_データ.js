@@ -281,7 +281,7 @@ const ABIL={
  mamono8:{n:'いっせい強化',c:'atk',ap:3,d:'職業技の時間+4秒',f:F=>{F.spDur+=4}},
  mamono9:{n:'魔物の王',c:'spc',ap:6,d:'仲間が倒した敵からも技をひらめく',f:F=>{F.beastHira=1}},
  mahouken0:{n:'魔法剣',c:'atk',ap:4,d:'剣にも魔法弾ダメージの上乗せが効く',f:F=>{F.mken=1}},
- mahouken1:{n:'ファイア剣',c:'atk',ap:3,d:'剣が敵を燃やす（毎秒小ダメージ）',f:F=>{F.burn=1}},
+ mahouken1:{n:'ファイア剣',c:'atk',ap:3,d:'剣が敵を燃やす（毎秒 最大HPの2%・ボスは1%）',f:F=>{F.burn=1}},
  mahouken2:{n:'サンダー剣',c:'atk',ap:3,d:'剣の攻撃の10%で落雷',f:F=>{F.thunder=.1}},
  mahouken3:{n:'ブリザド剣',c:'atk',ap:3,d:'剣の攻撃の10%で敵を1秒足止め',f:F=>{F.freeze=.1}},
  mahouken4:{n:'魔法の盾',c:'def',ap:3,d:'受けるダメージ-10%・魔法弾ダメージ+10%',f:F=>{F.taken*=.9;F.wd.magic*=1.1}},

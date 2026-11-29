@@ -31,7 +31,7 @@ function step(dt){R.t+=dt;R.inv-=dt;R.vampB=Math.min(6,R.vampB+dt*6);for(const q
  director(dt);fire(dt);moveShots(dt);allyTick(dt);
  for(const e of R.en){if(e.dead)continue;
   if(e.stun>0)e.stun-=dt;if(e.sleep>0)e.sleep-=dt;
-  if(e.burnT>R.t){e.brT=(e.brT||0)+dt;if(e.brT>=.5){e.brT=0;spark(e.x,e.y,'#ff7a2a',2);hurtEnemy(e,4+e.max*.01,'burn',.4);if(e.dead)continue}}
+  if(e.burnT>R.t){e.brT=(e.brT||0)+dt;if(e.brT>=.5){e.brT=0;spark(e.x,e.y,'#ff7a2a',2);hurtEnemy(e,e.max*.01+1,'burn',.4);if(e.dead)continue}}
   if(e.psn>0){e.psn-=dt;e.psT=(e.psT||0)+dt;if(e.psT>=.5){e.psT=0;spark(e.x,e.y,'#9be36f',2);hurtEnemy(e,e.max*.015+1,'psn',.4);if(e.dead)continue}}
   const stopped=R.t<(R.stopT||0);if(e.T.boss&&!stopped&&!(e.stun>0)&&!(e.sleep>0)){if(e.ct==null)e.ct=5;if(e.charging>0){e.charging-=dt;if(e.charging<=0){e.ct=6;bossBlast(e)}}else{e.ct-=dt;if(e.ct<=0){e.charging=1.8;banner(e.T.n+'が 力を ためている！','気絶・打ち上げ・眠りで 止められる');tone('sawtooth',80,.5,.12,160)}}}
   let dx=R.x-e.x,dy=R.y-e.y;const l=Math.hypot(dx,dy)||1,still=stopped||e.stun>0||e.sleep>0||e.charging>0;if(R.F.kiss&&l<22&&!e.kissed&&!e.T.boss){e.kissed=1;e.stun=Math.max(e.stun||0,.8);R.pops.push({x:e.x,y:e.y-10,txt:'♥',c:'#ff8ae6',t:R.t})}

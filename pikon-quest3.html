@@ -156,7 +156,7 @@ const STAGE_LEN=120,TF=180/STAGE_LEN;
 const KEY='pq3-vs';
 const DEF=()=>({comboBook:{},lv:1,exp:0,gold:0,up:{atk:0,hp:0,spd:0,slot:0},allies:{},party:[],book:{},runs:0,best:0,clears:0,waza:{},bring:[],inv:[],eq:{w:null,s:null,c:null},tego:{},job:'kenshi',jobs:{kenshi:{lv:1,exp:0},mahou:{lv:1,exp:0},mamono:{lv:1,exp:0},suppin:{lv:1,exp:0}},abil:[],ext:{},pw:[null,null,null],clear:[0,0,0,0,0,0],sel:{st:0,rd:1},cards:{},album:{},rkBook:{},opt:{sound:true,zoom:true}});
 const SV=Object.assign(DEF(),(()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return {}}})());
-const SAVE_V=3,GAME_VER='0.9.18';
+const SAVE_V=3,GAME_VER='0.9.19';
 function migrateSave(){const v=SV.v||0;
  if(v<3){SV.comboBook=SV.comboBook||{};SV.want=SV.want||{};SV.eqSets=SV.eqSets||{};SV.altar=SV.altar||{};SV.stats=SV.stats||{};SV.seen=SV.seen||{};SV.lgBook=SV.lgBook||{};SV.setBook=SV.setBook||{};SV.goals=SV.goals||{};SV.hist=SV.hist||[];SV.lose=SV.lose||{};
   (SV.inv||[]).forEach(it=>{it.afx=it.afx||[];it.cards=it.cards||[]});if(!Array.isArray(SV.pw))SV.pw=[null,null,null]}
@@ -492,7 +492,7 @@ const ABIL={
  mamono8:{n:'いっせい強化',c:'atk',ap:3,d:'職業技の時間+4秒',f:F=>{F.spDur+=4}},
  mamono9:{n:'魔物の王',c:'spc',ap:6,d:'仲間が倒した敵からも技をひらめく',f:F=>{F.beastHira=1}},
  mahouken0:{n:'魔法剣',c:'atk',ap:4,d:'剣にも魔法弾ダメージの上乗せが効く',f:F=>{F.mken=1}},
- mahouken1:{n:'ファイア剣',c:'atk',ap:3,d:'剣が敵を燃やす（毎秒小ダメージ）',f:F=>{F.burn=1}},
+ mahouken1:{n:'ファイア剣',c:'atk',ap:3,d:'剣が敵を燃やす（毎秒 最大HPの2%・ボスは1%）',f:F=>{F.burn=1}},
  mahouken2:{n:'サンダー剣',c:'atk',ap:3,d:'剣の攻撃の10%で落雷',f:F=>{F.thunder=.1}},
  mahouken3:{n:'ブリザド剣',c:'atk',ap:3,d:'剣の攻撃の10%で敵を1秒足止め',f:F=>{F.freeze=.1}},
  mahouken4:{n:'魔法の盾',c:'def',ap:3,d:'受けるダメージ-10%・魔法弾ダメージ+10%',f:F=>{F.taken*=.9;F.wd.magic*=1.1}},
@@ -877,7 +877,7 @@ function hurtEnemy(e,d,src,cdTime,from,w){if(e.dead)return false;if(src){if(e.cd
  if(w){m*=F.wd[w];if(R.evoW&&R.evoW[w]){m*=1.8;if(w==='whip')e.psn=3;if(w==='harp')stun(e,.5);if(w==='staff')heal(.6,true)}if(F.resonance&&WEAP[w].fam==='magic')m*=1+F.resonance*R.allies.length;if(w==='sword'&&F.mken)m*=F.wd.magic;if(w==='katana'&&F.iai&&!e.iai){e.iai=1;m*=F.iai3?3:F.iai}if(w==='sword'&&F.mkenAfter&&R.t-(R.lastWzT||-9)<.6)m*=3}
  if(!dot){if(F.gamble)m*=.5+rnd()*1.5;if(F.jackpot&&rnd()<F.jackpot){m*=10;R.pops.push({x:e.x,y:e.y-14,txt:'大当たり！',c:'#ffe14a',t:R.t})}}
  if(e.sleep>0&&!T.boss)e.sleep=0;const still=Math.hypot(R.vx,R.vy)<8,crit=src!=='bump'&&src!=='wall'&&!dot&&rnd()<F.crit+(w==='katana'?.15:0)+(still?F.stillCrit:0)+(F.karei&&R.streak>=50?.15:0);
- d=src==='psn'?Math.max(1,Math.round(d*(T.boss?1/3:1))):Math.round(d*m*stat().dmg*(crit?F.critX+(w?F.wcx[w]:0):1));if(F.gravity&&w&&WEAP[w].fam==='magic'&&!T.boss)d+=Math.round(e.hp*F.gravity);if(F.poison&&!dot)e.psn=3;
+ d=src==='psn'||src==='burn'?Math.max(1,Math.round(d*(T.boss?(src==='psn'?1/3:1/2):1))):Math.round(d*m*stat().dmg*(crit?F.critX+(w?F.wcx[w]:0):1));if(F.gravity&&w&&WEAP[w].fam==='magic'&&!T.boss)d+=Math.round(e.hp*F.gravity);if(F.poison&&!dot)e.psn=3;
  e.byAlly=!!(from&&from.lv!=null&&from.k);
  if(w){if(F.curse)e.curse=R.t+3;if(F.charm&&rnd()<F.charm)e.stun=Math.max(e.stun||0,.6);if(F.play&&rnd()<F.play&&!T.boss){e.stun=Math.max(e.stun||0,1.5);R.pops.push({x:e.x,y:e.y-10,txt:'わはは',c:'#ff8ac0',t:R.t})}
   if(w==='shuriken'){if(F.psnShur)e.psn=3;if(F.pin)e.stun=Math.max(e.stun||0,F.pin)}
@@ -1153,7 +1153,7 @@ function step(dt){R.t+=dt;R.inv-=dt;R.vampB=Math.min(6,R.vampB+dt*6);for(const q
  director(dt);fire(dt);moveShots(dt);allyTick(dt);
  for(const e of R.en){if(e.dead)continue;
   if(e.stun>0)e.stun-=dt;if(e.sleep>0)e.sleep-=dt;
-  if(e.burnT>R.t){e.brT=(e.brT||0)+dt;if(e.brT>=.5){e.brT=0;spark(e.x,e.y,'#ff7a2a',2);hurtEnemy(e,4+e.max*.01,'burn',.4);if(e.dead)continue}}
+  if(e.burnT>R.t){e.brT=(e.brT||0)+dt;if(e.brT>=.5){e.brT=0;spark(e.x,e.y,'#ff7a2a',2);hurtEnemy(e,e.max*.01+1,'burn',.4);if(e.dead)continue}}
   if(e.psn>0){e.psn-=dt;e.psT=(e.psT||0)+dt;if(e.psT>=.5){e.psT=0;spark(e.x,e.y,'#9be36f',2);hurtEnemy(e,e.max*.015+1,'psn',.4);if(e.dead)continue}}
   const stopped=R.t<(R.stopT||0);if(e.T.boss&&!stopped&&!(e.stun>0)&&!(e.sleep>0)){if(e.ct==null)e.ct=5;if(e.charging>0){e.charging-=dt;if(e.charging<=0){e.ct=6;bossBlast(e)}}else{e.ct-=dt;if(e.ct<=0){e.charging=1.8;banner(e.T.n+'が 力を ためている！','気絶・打ち上げ・眠りで 止められる');tone('sawtooth',80,.5,.12,160)}}}
   let dx=R.x-e.x,dy=R.y-e.y;const l=Math.hypot(dx,dy)||1,still=stopped||e.stun>0||e.sleep>0||e.charging>0;if(R.F.kiss&&l<22&&!e.kissed&&!e.T.boss){e.kissed=1;e.stun=Math.max(e.stun||0,.8);R.pops.push({x:e.x,y:e.y-10,txt:'♥',c:'#ff8ae6',t:R.t})}
