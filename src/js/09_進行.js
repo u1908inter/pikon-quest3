@@ -52,7 +52,7 @@ function step(dt){R.t+=dt;R.inv-=dt;R.vampB=Math.min(6,R.vampB+dt*6);for(const q
  for(const q of R.parts){q.t+=dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.vx*=1-dt*5;q.vy*=1-dt*5}R.parts=R.parts.filter(q=>q.t<q.life);
  const mg=S.mag;for(const p of R.gems){const dx=R.x-p.x,dy=R.y-p.y,l=Math.hypot(dx,dy);
   if(p.vx){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=1-dt*6;p.vy*=1-dt*6;if(Math.abs(p.vx)+Math.abs(p.vy)<5)p.vx=p.vy=0}
-  if(l<mg||p.pull){p.pull=1;p.vx=0;p.vy=0;p.x+=dx/l*Math.max(200,l*8)*dt;p.y+=dy/l*Math.max(200,l*8)*dt}
+  if(l<mg||p.pull||R.cleared){p.pull=1;p.vx=0;p.vy=0;p.x+=dx/l*Math.max(200,l*8)*dt;p.y+=dy/l*Math.max(200,l*8)*dt}
   if(l<7){p.dead=true;collect(p)}}
  R.gems=R.gems.filter(p=>!p.dead);if(R.gems.length>400)R.gems.splice(0,R.gems.length-400);
  if(R.hp<=0)checkDeath()}

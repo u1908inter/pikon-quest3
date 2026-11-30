@@ -195,6 +195,6 @@ function loop(now){try{loopBody(now)}catch(e){logErr('loop',e);requestAnimationF
 function loopBody(now){if((SV.opt.fps30||QL()==='low')&&now-lastF<30){requestAnimationFrame(loop);return}lastF=now;
  fpsN++;if(now-fpsT>=1000){fpsV=Math.round(fpsN*1000/(now-fpsT));fpsN=0;fpsT=now;const m=document.getElementById('fpsM');if(m){m.style.display=SV.opt.meter?'block':'none';m.textContent=fpsV+' fps'+(R?' / 敵 '+R.en.length+(R.mode==='endless'?'（上限 '+abyssCap(Math.floor(Math.max(0,R.t)/60))+'）':''):'')}}
  const dt=Math.max(0,Math.min(.05,(now-last)/1000));last=now;if(R&&!R.paused&&!R.over)perfGuard((now-(R.pfLast||now))/1000),R.pfLast=now;else if(R)R.pfLast=0;
- if(R&&!R.paused&&!R.over)try{if(R.shk>0)R.shk=Math.max(0,R.shk-dt*30);if(R.hs>0)R.hs-=dt;else if(R.slow>0){R.slow-=dt;step(dt*.18)}else{const sp=effSpd();for(let i=0;i<sp&&!R.over&&!R.paused;i++)step(dt)}if(R.queue>0&&!R.over)levelUp();hudUp();if(!R.paused&&!R.over&&(R.tipT=(R.tipT||0)+dt)>.3){R.tipT=0;tipCheck()}}catch(e){logErr('step',e)}
+ if(R&&!R.paused&&!R.over)try{if(R.shk>0)R.shk=Math.max(0,R.shk-dt*30);if(R.hs>0)R.hs-=dt;else if(R.slow>0){R.slow-=dt;step(dt*.18)}else{const sp=effSpd();for(let i=0;i<sp&&!R.over&&!R.paused;i++)step(dt)}if(R.queue>0&&!R.over&&!R.cleared)levelUp();hudUp();if(!R.paused&&!R.over&&(R.tipT=(R.tipT||0)+dt)>.3){R.tipT=0;tipCheck()}}catch(e){logErr('step',e)}
  try{draw()}catch(e){logErr('draw',e);try{g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over'}catch(_){}}requestAnimationFrame(loop)}
 

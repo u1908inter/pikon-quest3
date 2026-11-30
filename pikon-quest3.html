@@ -156,7 +156,7 @@ const STAGE_LEN=120,TF=180/STAGE_LEN;
 const KEY='pq3-vs';
 const DEF=()=>({comboBook:{},lv:1,exp:0,gold:0,up:{atk:0,hp:0,spd:0,slot:0},allies:{},party:[],book:{},runs:0,best:0,clears:0,waza:{},bring:[],inv:[],eq:{w:null,s:null,c:null},tego:{},job:'kenshi',jobs:{kenshi:{lv:1,exp:0},mahou:{lv:1,exp:0},mamono:{lv:1,exp:0},suppin:{lv:1,exp:0}},abil:[],ext:{},pw:[null,null,null],clear:[0,0,0,0,0,0],sel:{st:0,rd:1},cards:{},album:{},rkBook:{},opt:{sound:true,zoom:true}});
 const SV=Object.assign(DEF(),(()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return {}}})());
-const SAVE_V=3,GAME_VER='0.9.24';
+const SAVE_V=3,GAME_VER='0.9.25';
 function migrateSave(){const v=SV.v||0;
  if(v<3){SV.comboBook=SV.comboBook||{};SV.want=SV.want||{};SV.eqSets=SV.eqSets||{};SV.altar=SV.altar||{};SV.stats=SV.stats||{};SV.seen=SV.seen||{};SV.lgBook=SV.lgBook||{};SV.setBook=SV.setBook||{};SV.goals=SV.goals||{};SV.hist=SV.hist||[];SV.lose=SV.lose||{};
   (SV.inv||[]).forEach(it=>{it.afx=it.afx||[];it.cards=it.cards||[]});if(!Array.isArray(SV.pw))SV.pw=[null,null,null]}
@@ -922,7 +922,7 @@ function kill(e){e.dead=true;R.kills++;const T=e.T;if(R.F.killHeal)heal(R.F.kill
  if(!T.elite&&!T.boss){const kind=e.k;const want=!SV.allies[kind]&&!R.newAllies.includes(kind);const guar=!R.heartGiven&&R.t>50&&want&&!STAGES[R.st].foes.some(f=>SV.allies[f]||R.newAllies.includes(f));
   if(ALLY[kind]&&(guar||(want&&rnd()<.006*R.F.heart))){R.heartGiven=true;R.gems.push({x:e.x,y:e.y,k:'heart',ally:kind})}
   else if(ALLY[kind]&&SV.allies[kind]&&rnd()<.004*R.F.heart)R.gems.push({x:e.x,y:e.y,k:'soul',ally:kind})}
- if(T.boss){R.boss=null;R.gold+=50;R.bossDt=R.t-(R.bossAt||R.t);if(ALLY[e.k]&&rnd()<Math.min(.5,.1*R.F.heart)){if(!SV.allies[e.k]&&!R.newAllies.includes(e.k))R.gems.push({x:e.x,y:e.y,k:'heart',ally:e.k});else if(SV.allies[e.k])R.gems.push({x:e.x,y:e.y,k:'soul',ally:e.k})}for(const g2 of R.gems)if(g2.k==='item'||g2.k==='card'||g2.k==='heart'||g2.k==='soul')collect(g2),g2.dead=true;if(R.mode==='endless'){R.abB=(R.abB||0)+1;R.abyssGot=(R.abyssGot||0)+2;R.pops.push({x:R.x,y:R.y-20,txt:'深淵のかけら +2',c:'#c8a0ff',t:R.t});if(R.t>=300&&rnd()<(pOn('arti')?.15:.08)*(1+.05*(R.cpt||0))){R.loot.push(makeArti());R.pops.push({x:R.x,y:R.y-28,txt:'神器！',c:'#ffe14a',t:R.t})}}else{if(R.mode==='throne'){R.loot.push(makeArti())}else if(R.rd>=5&&rnd()<.02)R.loot.push(makeArti());const RR=R;setTimeout(()=>{if(R===RR)endRun(true)},1800)}banner(T.n+'を たおした！',R.newAllies.includes(e.k)?T.n+'が なかまに なった！':'')}}
+ if(T.boss){R.boss=null;R.gold+=50;R.bossDt=R.t-(R.bossAt||R.t);if(ALLY[e.k]&&rnd()<Math.min(.5,.1*R.F.heart)){if(!SV.allies[e.k]&&!R.newAllies.includes(e.k))R.gems.push({x:e.x,y:e.y,k:'heart',ally:e.k});else if(SV.allies[e.k])R.gems.push({x:e.x,y:e.y,k:'soul',ally:e.k})}for(const g2 of R.gems)if(g2.k==='item'||g2.k==='card'||g2.k==='heart'||g2.k==='soul')collect(g2),g2.dead=true;if(R.mode==='endless'){R.abB=(R.abB||0)+1;R.abyssGot=(R.abyssGot||0)+2;R.pops.push({x:R.x,y:R.y-20,txt:'深淵のかけら +2',c:'#c8a0ff',t:R.t});if(R.t>=300&&rnd()<(pOn('arti')?.15:.08)*(1+.05*(R.cpt||0))){R.loot.push(makeArti());R.pops.push({x:R.x,y:R.y-28,txt:'神器！',c:'#ffe14a',t:R.t})}}else{R.cleared=1;for(const g2 of R.gems)if(!g2.dead)g2.pull=1;if(R.mode==='throne'){R.loot.push(makeArti())}else if(R.rd>=5&&rnd()<.02)R.loot.push(makeArti());const RR=R;setTimeout(()=>{if(R===RR)endRun(true)},1800)}banner(T.n+'を たおした！',R.newAllies.includes(e.k)?T.n+'が なかまに なった！':'')}}
 
 const ringFx=(x,y,r,c,life)=>R.shots.push({k:'ring',x,y,r,c,t:0,life:life||.3});
 const nearR=r=>R.en.filter(e=>!e.dead&&Math.hypot(e.x-R.x,e.y-R.y)<r+e.T.r);
@@ -1179,7 +1179,7 @@ function step(dt){R.t+=dt;R.inv-=dt;R.vampB=Math.min(6,R.vampB+dt*6);for(const q
  for(const q of R.parts){q.t+=dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.vx*=1-dt*5;q.vy*=1-dt*5}R.parts=R.parts.filter(q=>q.t<q.life);
  const mg=S.mag;for(const p of R.gems){const dx=R.x-p.x,dy=R.y-p.y,l=Math.hypot(dx,dy);
   if(p.vx){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=1-dt*6;p.vy*=1-dt*6;if(Math.abs(p.vx)+Math.abs(p.vy)<5)p.vx=p.vy=0}
-  if(l<mg||p.pull){p.pull=1;p.vx=0;p.vy=0;p.x+=dx/l*Math.max(200,l*8)*dt;p.y+=dy/l*Math.max(200,l*8)*dt}
+  if(l<mg||p.pull||R.cleared){p.pull=1;p.vx=0;p.vy=0;p.x+=dx/l*Math.max(200,l*8)*dt;p.y+=dy/l*Math.max(200,l*8)*dt}
   if(l<7){p.dead=true;collect(p)}}
  R.gems=R.gems.filter(p=>!p.dead);if(R.gems.length>400)R.gems.splice(0,R.gems.length-400);
  if(R.hp<=0)checkDeath()}
@@ -2163,7 +2163,7 @@ function loop(now){try{loopBody(now)}catch(e){logErr('loop',e);requestAnimationF
 function loopBody(now){if((SV.opt.fps30||QL()==='low')&&now-lastF<30){requestAnimationFrame(loop);return}lastF=now;
  fpsN++;if(now-fpsT>=1000){fpsV=Math.round(fpsN*1000/(now-fpsT));fpsN=0;fpsT=now;const m=document.getElementById('fpsM');if(m){m.style.display=SV.opt.meter?'block':'none';m.textContent=fpsV+' fps'+(R?' / 敵 '+R.en.length+(R.mode==='endless'?'（上限 '+abyssCap(Math.floor(Math.max(0,R.t)/60))+'）':''):'')}}
  const dt=Math.max(0,Math.min(.05,(now-last)/1000));last=now;if(R&&!R.paused&&!R.over)perfGuard((now-(R.pfLast||now))/1000),R.pfLast=now;else if(R)R.pfLast=0;
- if(R&&!R.paused&&!R.over)try{if(R.shk>0)R.shk=Math.max(0,R.shk-dt*30);if(R.hs>0)R.hs-=dt;else if(R.slow>0){R.slow-=dt;step(dt*.18)}else{const sp=effSpd();for(let i=0;i<sp&&!R.over&&!R.paused;i++)step(dt)}if(R.queue>0&&!R.over)levelUp();hudUp();if(!R.paused&&!R.over&&(R.tipT=(R.tipT||0)+dt)>.3){R.tipT=0;tipCheck()}}catch(e){logErr('step',e)}
+ if(R&&!R.paused&&!R.over)try{if(R.shk>0)R.shk=Math.max(0,R.shk-dt*30);if(R.hs>0)R.hs-=dt;else if(R.slow>0){R.slow-=dt;step(dt*.18)}else{const sp=effSpd();for(let i=0;i<sp&&!R.over&&!R.paused;i++)step(dt)}if(R.queue>0&&!R.over&&!R.cleared)levelUp();hudUp();if(!R.paused&&!R.over&&(R.tipT=(R.tipT||0)+dt)>.3){R.tipT=0;tipCheck()}}catch(e){logErr('step',e)}
  try{draw()}catch(e){logErr('draw',e);try{g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over'}catch(_){}}requestAnimationFrame(loop)}
 
 // ===== 留守のあいだの成果（とじている あいだも 仲間が がんばる。最大 8時間） =====
