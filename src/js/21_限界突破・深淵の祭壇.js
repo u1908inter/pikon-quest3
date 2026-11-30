@@ -147,7 +147,7 @@ function mutate(it){if(!mutOk(it)||(SV.abyss||0)<MUT_COST)return null;SV.abyss-=
  else if(x<.5){const a=pick(it.afx);a.q=1.2;const b=AFX[a.k].v(R3);a.v=AFX[a.k].dec?Math.round(b*1.56*10)/10:Math.max(1,Math.round(b*1.56));res={k:'good',t:'成功！ '+AFX[a.k].n+'の 品質が 120%に なった'}}
  else if(x<.8)res={k:'none',t:'変化なし…'};
  else{if(it.afx.length>1){const i=Math.floor(rnd()*it.afx.length),a=it.afx.splice(i,1)[0];res={k:'bad',t:'失敗… '+AFX[a.k].n+'の 効果が 消えた'}}else res={k:'none',t:'変化なし…'}}
- SV.stats=SV.stats||{};SV.stats.mut=(SV.stats.mut||0)+1;if(res.k==='great')SV.stats.mutGreat=1;save();return res}
+ track('mut','はじめて 変異');SV.stats=SV.stats||{};SV.stats.mut=(SV.stats.mut||0)+1;if(res.k==='great')SV.stats.mutGreat=1;save();return res}
 function itemDetail(it){const st=itemStats(it),m=(1+.1*(it.ref||0))*(1+.05*(it.alv||0))*(it.shiny?1.5:1),sc=setCount();let h='<div style="text-align:left;margin:6px 0">';
  if(it.base&&Object.keys(it.base).length)h+='<div class="hint">基本：'+Object.keys(it.base).map(k=>fmtSt(k,it.base[k]*m)).join('　')+'</div>';
  h+=(it.afx||[]).map((a,i)=>'<div style="display:flex;align-items:center;gap:6px;padding:2px 0"><span style="flex:1'+(SV.want&&SV.want[a.k]?';color:#d49a00;font-weight:bold':'')+'">'+(SV.want&&SV.want[a.k]?'★':'')+fmtSt(a.k,a.v*m)+'</span>'+(a.q!=null?'<span class="hint" style="color:'+(a.q>1?'#8a5cc8':a.q>=.95?'#d49a00':'#6a7a78')+'">品質'+Math.round(a.q*100)+'%</span>':'')+(it.a||it.mut||(SV.clear[5]||0)<1?'':'<button class="btn sm" data-m="al'+i+'" style="min-width:auto;padding:0 8px">'+(a.lk?'🔒固定':'固定')+'</button>')+'</div>').join('');

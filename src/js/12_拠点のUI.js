@@ -46,7 +46,7 @@ const ACH=[
 const altarSum=()=>Object.values(SV.altar||{}).reduce((a,b)=>a+b,0);
 function noteItem(it){if(!it)return;SV.stats=SV.stats||{};if(it.shiny)SV.stats.shiny=1;if(itPerfect(it))SV.stats.perfect=1;if(it.lg){SV.lgBook=SV.lgBook||{};SV.lgBook[it.lg]=1}if(it.alv)SV.stats.alvMax=Math.max(SV.stats.alvMax||0,it.alv)}
 const achN=()=>Object.keys(SV.ach||{}).length;
-function achCheck(lines,ctx){SV.ach=SV.ach||{};SV.stats=SV.stats||{};try{const sc=setCount();for(const k in sc){if(sc[k]>=2)SV.stats.set2=1;if(sc[k]>=3){SV.setBook=SV.setBook||{};SV.setBook[k]=1}}SV.inv.forEach(noteItem)}catch(_){}const got=[];for(const[k,n,,f]of ACH){if(SV.ach[k])continue;let ok=false;try{ok=!!f(ctx)}catch(_){}if(ok){SV.ach[k]=1;got.push(n)}}
+function achCheck(lines,ctx){SV.ach=SV.ach||{};SV.stats=SV.stats||{};try{const sc=setCount();for(const k in sc){if(sc[k]>=2)SV.stats.set2=1;if(sc[k]>=3){SV.setBook=SV.setBook||{};SV.setBook[k]=1}}SV.inv.forEach(noteItem)}catch(_){}const got=[];for(const[k,n,,f]of ACH){if(SV.ach[k])continue;let ok=false;try{ok=!!f(ctx)}catch(_){}if(ok){SV.ach[k]=1;got.push(n);if(/^jab|^mutG/.test(k))track('ach-'+k,'実績 '+n)}}
  if(got.length){save();if(lines)got.forEach(n=>lines.push('<span style="color:#b8860b">★ 実績「'+n+'」を 達成！</span>'));else toast('★ 実績「'+got.join('」「')+'」を 達成！')}}
 const BOOKS=[
  ['card','カード図鑑',()=>ALLCARDS.filter(k=>SV.album[k]).length,()=>ALLCARDS.length,'深淵のかけら 20・5000G',()=>{SV.abyss=(SV.abyss||0)+20;SV.gold+=5000}],

@@ -14,7 +14,7 @@ function showIdle(r){const hh=Math.floor(r.h),mm=Math.round((r.h-hh)*60);try{sfx
   (r.al.length?'<p class="hint">レベルアップした 仲間：'+r.al.join('・')+'</p>':'')+
   '<p class="hint" style="text-align:center">ゲームを とじている あいだも、最大 '+IDLE_MAX_H+'時間ぶん 成果が たまる（さいきんの 出撃の 成果を もとに 計算）。</p><div class="opts"><button class="btn primary" data-m="ok">うけとる</button></div>',()=>{mbox.onclick=e=>{if(e.target.closest('[data-m]')){closeModal();renderCamp()}}})}
 let idlePend=null,idleHid=null;document.addEventListener('visibilitychange',()=>{if(document.hidden)idleHid=Date.now()});
-function checkIdle(last0){const now=Date.now(),last=last0!=null?last0:(SV.lastActive||0);SV.lastActive=now;if(!last)return;const r=grantIdle(now-last);if(!r)return;save();idlePend=r;idleFlush()}
+function checkIdle(last0){const now=Date.now(),last=last0!=null?last0:(SV.lastActive||0);SV.lastActive=now;if(!last)return;const r=grantIdle(now-last);if(!r)return;save();track('idle','留守の 成果を はじめて 受け取る');if(r.h>=IDLE_MAX_H)track('idle8','留守の 成果 8時間ぶん');idlePend=r;idleFlush()}
 function idleFlush(){if(!idlePend)return;if(!modalEl.hidden||(R&&!R.over)){setTimeout(idleFlush,600);return}const r=idlePend;idlePend=null;showIdle(r)}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!(R&&!R.over))checkIdle(idleHid)});
 const idleLast0=SV.lastActive||0;setTimeout(()=>{try{checkIdle(idleLast0)}catch(e){logErr('idle',e)}},0);
