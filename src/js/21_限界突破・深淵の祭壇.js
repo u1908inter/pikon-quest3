@@ -120,6 +120,10 @@ const eqOf=sl=>SV.inv.find(i=>i.id===SV.eq[sl]);
 const sellPrice=it=>Math.round((5*(it.r+1)+it.ref*10+(it.alv||0)*3)*(it.shiny?5:1)*flags().sellMul);
 const isWeakBulk=it=>!it.lock&&!itSpecial(it)&&!it.a&&!isEq(it)&&!(it.u&&!SV.ext[it.u])&&statScore(it)<=statScore(eqOf(it.slot));
 const isWeakAuto=it=>!it.lock&&!itSpecial(it)&&!it.u&&it.r<3&&statScore(it)<=statScore(eqOf(it.slot));
+const sellBase=it=>!it.lock&&!itSpecial(it)&&!it.a&&!it.mut&&!isEq(it)&&!(it.u&&!SV.ext[it.u]);
+const asMode=()=>SV.autoSellR||(SV.autoSell?'weak':'off');
+const autoSellOk=it=>{const m=asMode();if(m==='off')return false;if(m==='weak')return isWeakAuto(it);return !it.lock&&!itSpecial(it)&&!it.u&&!it.a&&it.r<=+m};
+const SELLR=[['0','ふつう'],['1','いいもの 以下'],['2','レア 以下']];
 let GSORT='score',CONFIRM=null;
 function applyEqSet(j){const es=(SV.eqSets||{})[j];if(!es)return false;let ok=false;for(const sl in es){const id=es[sl];if(id&&SV.inv.some(i=>i.id===id)){SV.eq[sl]=id;ok=true}}save();return ok}
 function recommendEq(){const j=SV.job,ch=[];for(const sl of Object.keys(SLOTN)){const c=SV.inv.filter(i=>i.slot===sl);if(!c.length)continue;const best=c.reduce((a,b)=>itemScore(b,j)>itemScore(a,j)?b:a);if(SV.eq[sl]!==best.id){SV.eq[sl]=best.id;ch.push(itemName(best))}}save();renderCamp();toast(ch.length?JOBS[j].n+'向けに 装備した：'+ch.join('・'):'いまの 装備が おすすめ')}
@@ -129,7 +133,8 @@ function panelGear(){let h='<button class="btn primary" data-act="reco" style="w
  else{const weak=SV.inv.filter(isWeakBulk),wG=weak.reduce((t,it)=>t+sellPrice(it),0),conf=CONFIRM==='sellWeak';
   h+='<div class="row" style="margin-top:6px"><button class="btn sm '+(conf?'danger':'')+'" data-act="sellWeak" style="flex:1"'+(weak.length?'':' disabled')+'>'+(conf?'本当に '+weak.length+'こ 売る（'+wG+'G）':'弱い装備を まとめて売る（'+weak.length+'）')+'</button>'+(conf?'<button class="btn sm" data-act="sellNo">やめる</button>':'')+'</div>'+
    '<p class="hint">「弱い装備」＝ 同じ 部位の いまの 装備より 弱い もの（ユニークも ふくむ）。とっておき・装備中・まだ 力を 抽出していない ユニーク・輝く・完璧・伝説の 効果・セット・欲しい 効果つきは 売らない。のこしたい 装備は「とっておき」に しよう。</p>'+
-   '<label class="tgl"><input type="checkbox" data-act="autoSell"'+(SV.autoSell?' checked':'')+'><span>拾った 弱い装備を 自動で 売る（ユニーク・伝説は 売らない）</span></label>'+(SV.runs<5?'':'<p style="margin:8px 0 4px">欲しい 効果（★で 目立たせ、売らずに のこす）</p><div class="chips">'+AFX_POOL.concat(['deep']).map(k=>'<button class="chip '+(SV.want&&SV.want[k]?'on':'')+'" data-act="want" data-v="'+k+'">'+(SV.want&&SV.want[k]?'★':'')+AFX[k].n.replace('深淵の 層ごとに ダメージ','深淵の層ダメ')+'</button>').join('')+'</div>');
+   '<p style="margin:8px 0 4px">レア度で まとめて 売る</p><div class="row">'+SELLR.map(([v,n])=>{const L=SV.inv.filter(i=>sellBase(i)&&i.r<=+v),cf=CONFIRM==='sellR'+v;return '<button class="btn sm '+(cf?'danger':'')+'" data-act="sellR" data-v="'+v+'" style="flex:1"'+(L.length?'':' disabled')+'>'+(cf?'本当に '+L.length+'こ（'+L.reduce((t,i)=>t+sellPrice(i),0)+'G）':n+'（'+L.length+'）')+'</button>'}).join('')+'</div><p class="hint">とっておき・装備中・特別な 装備（輝く・完璧・伝説・セット・欲しい 効果つき・変異）・力を 抽出していない ユニークは 売らない。</p>'+
+   '<p style="margin:8px 0 4px">拾った 装備を 自動で 売る</p><div class="chips">'+[['off','しない'],['weak','弱い 装備']].concat(SELLR).map(([v,n])=>'<button class="chip '+(asMode()===v?'on':'')+'" data-act="asMode" data-v="'+v+'">'+n+'</button>').join('')+'</div><p class="hint">ユニーク・特別な 装備・神器は 自動では 売らない。</p>'+(SV.runs<5?'':'<p style="margin:8px 0 4px">欲しい 効果（★で 目立たせ、売らずに のこす）</p><div class="chips">'+AFX_POOL.concat(['deep']).map(k=>'<button class="chip '+(SV.want&&SV.want[k]?'on':'')+'" data-act="want" data-v="'+k+'">'+(SV.want&&SV.want[k]?'★':'')+AFX[k].n.replace('深淵の 層ごとに ダメージ','深淵の層ダメ')+'</button>').join('')+'</div>');
   const gfOk=(i,k)=>k==='all'||(k==='u'?i.u:k==='sp'?itSpecial(i):i.slot===k),cnt=k=>SV.inv.filter(i=>gfOk(i,k)).length;
   h+='<div class="chips">'+[['all','すべて'],['w','武器'],['s','盾'],['c','お守り'],['u','ユニーク'],['sp','特別']].map(([k,n])=>'<button class="chip '+(GEARF===k?'on':'')+'" data-act="gf" data-v="'+k+'">'+n+' <small>'+cnt(k)+'</small></button>').join('')+'</div>'+
    '<div class="chips">'+[['score','強い順'],['rar','レア度順'],['q','品質順'],['new','新しい順']].map(([k,n])=>'<button class="chip '+(GSORT===k?'on':'')+'" data-act="gsort" data-v="'+k+'">'+n+'</button>').join('')+'</div>';
@@ -368,6 +373,8 @@ panel.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b|
  if(a==='gf'){GEARF=d.v;renderCamp()}
  if(a==='gsort'){GSORT=d.v;renderCamp()}
  if(a==='sellNo'){CONFIRM=null;renderCamp()}
+ if(a==='sellR'){const k='sellR'+d.v;if(CONFIRM!==k){CONFIRM=k;renderCamp();return}const w=SV.inv.filter(it=>sellBase(it)&&it.r<=+d.v);let g=0;w.forEach(it=>g+=sellPrice(it));SV.inv=SV.inv.filter(it=>!w.includes(it));SV.gold+=g;CONFIRM=null;save();renderCamp();toast(w.length+'こ 売った（+'+g+'G）');return}
+ if(a==='asMode'){SV.autoSellR=d.v;SV.autoSell=d.v!=='off';save();renderCamp();return}
  if(a==='sellWeak'){if(CONFIRM!=='sellWeak'){CONFIRM='sellWeak';renderCamp();return}const w=SV.inv.filter(isWeakBulk);let g=0;w.forEach(it=>g+=sellPrice(it));SV.inv=SV.inv.filter(it=>!w.includes(it));SV.gold+=g;CONFIRM=null;save();renderCamp();toast(w.length+'こ 売った（+'+g+'G）')}
  if(a==='item')itemModal(d.id,'');
  if(a==='reco')recommendEq();
