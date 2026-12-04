@@ -156,7 +156,7 @@ const STAGE_LEN=120,TF=180/STAGE_LEN;
 const KEY='pq3-vs';
 const DEF=()=>({comboBook:{},lv:1,exp:0,gold:0,up:{atk:0,hp:0,spd:0,slot:0},allies:{},party:[],book:{},runs:0,best:0,clears:0,waza:{},bring:[],inv:[],eq:{w:null,s:null,c:null},tego:{},job:'kenshi',jobs:{kenshi:{lv:1,exp:0},mahou:{lv:1,exp:0},mamono:{lv:1,exp:0},suppin:{lv:1,exp:0}},abil:[],ext:{},pw:[null,null,null],clear:[0,0,0,0,0,0],sel:{st:0,rd:1},cards:{},album:{},rkBook:{},opt:{sound:true,zoom:true}});
 const SV=Object.assign(DEF(),(()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return {}}})());
-const SAVE_V=3,GAME_VER='0.9.27';
+const SAVE_V=3,GAME_VER='0.9.28';
 function migrateSave(){const v=SV.v||0;
  if(v<3){SV.comboBook=SV.comboBook||{};SV.want=SV.want||{};SV.eqSets=SV.eqSets||{};SV.altar=SV.altar||{};SV.stats=SV.stats||{};SV.seen=SV.seen||{};SV.lgBook=SV.lgBook||{};SV.setBook=SV.setBook||{};SV.goals=SV.goals||{};SV.hist=SV.hist||[];SV.lose=SV.lose||{};
   (SV.inv||[]).forEach(it=>{it.afx=it.afx||[];it.cards=it.cards||[]});if(!Array.isArray(SV.pw))SV.pw=[null,null,null]}
@@ -1671,11 +1671,22 @@ function panelAlly(){const n=allySlots(),owned=Object.keys(SV.allies);SV.party=S
  h+='</div><h3>合体</h3><p class="hint">すでに 仲間に いる 種族の ハートを 拾うと「魂」に なる。魂で 合体させると ＋が ふえる（＋1ごとに 攻撃・回復 +3%）。まれに <b style="color:var(--pri-d)">合体事故</b>で 同じ ステージの 上の 格（ふつう→強敵→ボス）が 仲間に なる。</p>'+
   (fuseModeOpen()?'<div class="chips">'+[['normal','ふつうの 合体'],['safe','安全な合体（事故なし）'],['wild','あぶない合体（事故が 起きやすい・費用2倍）']].map(([k,t])=>'<button class="chip '+((SV.fmode||'normal')===k?'on':'')+'" data-act="fmode" data-v="'+k+'">'+t+'</button>').join('')+'</div>':'<p class="hint">魔物使いを マスターすると「安全な合体」「あぶない合体」が えらべる。</p>')+
   '<div class="row"><button class="btn sm '+(conf?'danger':'')+'" data-act="fuseAll" style="flex:1"'+(nS&&SV.gold>=cost?'':' disabled')+'>'+(conf?'本当に まとめて 合体（魂 '+nS+'こ・'+cost+'G）':'まとめて 合体（魂 '+nS+'こ・'+cost+'G）')+'</button>'+(conf?'<button class="btn sm" data-act="sellNo">やめる</button>':'')+'</div>';
+ h+=soulTradeHTML();
  // combo book
  const cb=ALLY_COMBO.filter(c=>SV.comboBook[comboKey(c)]).length;
  h+='<h3>合体技 図鑑（'+cb+'/'+ALLY_COMBO.length+'）</h3><p class="hint">決まった 2体を いっしょに 連れて行くと、戦いの 中で 合体技を 出す（20秒に 1回）。</p><div class="list">'+ALLY_COMBO.map(c=>{const got=SV.comboBook[comboKey(c)],a1=SV.allies[c[0]],b1=SV.allies[c[1]];
   return '<div class="li'+(got?'':' locked')+'"><div class="body"><div class="t"><span>'+(got?c[2]:'？？？')+'</span><span class="d">'+(a1||got?ALLY[c[0]].n:'？？？')+' ＋ '+(b1||got?ALLY[c[1]].n:'？？？')+'</span></div><div class="d">'+(got?c[3]:a1&&b1?'この 2体を いっしょに 連れて 行こう':'まだ わからない')+'</div></div></div>'}).join('')+'</div>';
  return h+'<p class="hint">仲間は 連れて行った 出撃で いっしょに 育つ。町の「なかまの宿」・魔物使い・獣王などで 枠が ふえる（最大5体）。仲間に できるのは 各ステージの ふつうの 敵（全12種）・強敵（全6種）・ボス（全6種）。強敵や ボスも まれに 仲間に なる。</p>'}
+/* 魂の 交換：あまった ふつうの 魂を、同じ ステージの 強敵・ボスの 魂に かえる */
+const SOUL_EL=5,SOUL_BOSS=10;
+function soulPool(st,withElite){const S=STAGES[st];let n=S.foes.reduce((t,k)=>t+(SV.souls[k]||0),0);if(withElite)n+=2*(SV.souls[S.elite]||0);return n}
+function soulTrade(st,to){const S=STAGES[st],boss=to==='boss',need=boss?SOUL_BOSS:SOUL_EL;if(soulPool(st,boss)<need)return false;let left=need;
+ const fs=S.foes.slice().sort((a,b)=>(SV.souls[b]||0)-(SV.souls[a]||0));for(const k of fs){while(left>0&&(SV.souls[k]||0)>0){SV.souls[k]--;left--}}
+ while(boss&&left>0&&(SV.souls[S.elite]||0)>0){SV.souls[S.elite]--;left-=2}
+ const g=boss?S.boss:S.elite;SV.souls[g]=(SV.souls[g]||0)+1;save();return true}
+function soulTradeHTML(){const rows=[];STAGES.forEach((S,st)=>{if(SV.allies[S.elite]||SV.allies[S.boss]){const p=soulPool(st,false);rows.push('<div class="li"><div class="body"><div class="t"><span>'+ALLY[S.elite].n+'の 魂 ×1</span><span class="d">持っている '+(SV.souls[S.elite]||0)+'</span></div><div class="d">'+S.n+'の ふつうの 魂 '+SOUL_EL+'こ（いま '+p+'）</div></div><button class="btn sm" data-act="soulT" data-st="'+st+'" data-v="el"'+(p>=SOUL_EL?'':' disabled')+'>交換</button></div>')}
+  if(SV.allies[S.boss]){const p=soulPool(st,true);rows.push('<div class="li"><div class="body"><div class="t"><span>'+ALLY[S.boss].n+'の 魂 ×1</span><span class="d">持っている '+(SV.souls[S.boss]||0)+'</span></div><div class="d">'+S.n+'の ふつう・強敵の 魂 '+SOUL_BOSS+'こ分（強敵は 1こで 2こ分・いま '+p+'）</div></div><button class="btn sm" data-act="soulT" data-st="'+st+'" data-v="boss"'+(p>=SOUL_BOSS?'':' disabled')+'>交換</button></div>')}});
+ if(!rows.length)return '';return '<h3>魂の 交換</h3><p class="hint">あまった 魂を、同じ ステージの 強敵・ボスの 魂に かえる（強敵か ボスを 仲間に していると 交換できる）。多く 持っている 種族の 魂から 使う。</p><div class="list">'+rows.join('')+'</div>'}
 function fuseOne(k){const A=SV.allies[k];if(!A||!(SV.souls[k]>0))return null;const c=fuseCost(k);if(SV.gold<c)return null;SV.gold-=c;SV.souls[k]--;A.plus=(A.plus||0)+1;const m=evoMat(k);let ev=false;if(!A.evo&&A.lv>=EVO_LV&&m&&m!==k&&(SV.souls[m]||0)>=3){SV.souls[m]-=3;A.evo=1;ev=true}
  const rate=SV.fmode==='safe'&&fuseModeOpen()?0:(1/12)*(SV.fmode==='wild'&&fuseModeOpen()?4:1),up=upperOf(k);
  if(up&&ALLY[up]&&rnd()<rate){let msg;if(!SV.allies[up]){SV.allies[up]={lv:Math.max(1,Math.floor(A.lv/2)),exp:0};if(SV.party.length<allySlots())SV.party.push(up);msg=ALLY[up].n+'が 仲間に なった！'}else{SV.allies[up].plus=(SV.allies[up].plus||0)+1;msg=allyName(up)+' に なった！'}return{acc:1,k,up,msg,ev}}return{k,ev}}
@@ -1947,6 +1958,7 @@ panel.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b|
  if(a==='gf'){GEARF=d.v;renderCamp()}
  if(a==='gsort'){GSORT=d.v;renderCamp()}
  if(a==='sellNo'){CONFIRM=null;renderCamp()}
+ if(a==='soulT'){if(soulTrade(+d.st,d.v)){const S=STAGES[+d.st];toast((d.v==='boss'?ALLY[S.boss].n:ALLY[S.elite].n)+'の 魂を 1こ 手に入れた');renderCamp()}return}
  if(a==='sellR'){const k='sellR'+d.v;if(CONFIRM!==k){CONFIRM=k;renderCamp();return}const w=SV.inv.filter(it=>sellBase(it)&&it.r<=+d.v);let g=0;w.forEach(it=>g+=sellPrice(it));SV.inv=SV.inv.filter(it=>!w.includes(it));SV.gold+=g;CONFIRM=null;save();renderCamp();toast(w.length+'こ 売った（+'+g+'G）');return}
  if(a==='asMode'){SV.autoSellR=d.v;SV.autoSell=d.v!=='off';save();renderCamp();return}
  if(a==='sellWeak'){if(CONFIRM!=='sellWeak'){CONFIRM='sellWeak';renderCamp();return}const w=SV.inv.filter(isWeakBulk);let g=0;w.forEach(it=>g+=sellPrice(it));SV.inv=SV.inv.filter(it=>!w.includes(it));SV.gold+=g;CONFIRM=null;save();renderCamp();toast(w.length+'こ 売った（+'+g+'G）')}
